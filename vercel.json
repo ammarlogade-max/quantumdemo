@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Ww]hats[Aa]pp|facebookexternalhit|[Ff]acebot|[Tt]witterbot|[Ll]inked[Ii]n[Bb]ot|[Tt]elegram[Bb]ot|[Ss]lackbot|[Dd]iscordbot|[Pp]interest|[Ss]kype[Uu]ri[Pp]review|[Aa]pplebot|[Ss]ignal|[Ee]mbedly).*"
+        }
+      ],
+      "destination": "/api/og"
+    }
+  ]
+}

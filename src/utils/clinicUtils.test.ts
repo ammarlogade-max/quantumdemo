@@ -367,3 +367,45 @@ test('3-in-1 establishment presets, rate cards, translations, and sales pitch UR
   );
   assert.ok(clinicPitch.includes('Clinic Website & OPD Rate Card'));
 });
+
+test('dynamic WhatsApp Open Graph meta generator renders exact client title, type, and escapes HTML', async () => {
+  const { buildOgMeta, injectMetaTags, escapeHtml } = await import('../../api/og.js');
+
+  const labMeta = buildOgMeta(
+    new URLSearchParams(
+      'name=LifeLine+Neral&city=Neral%2C+Raigad&phone=9876543210&type=lab&doc=Dr.+Amjad+Logade&preview=client'
+    )
+  );
+  assert.equal(labMeta.title, 'LifeLine Neral (Neral, Raigad) | Pathology Lab Rate Card');
+  assert.ok(labMeta.description.includes('blood tests'));
+  assert.ok(!labMeta.title.includes('Shree Sai'));
+  assert.ok(!labMeta.description.includes('ICU'));
+
+  const clinicMeta = buildOgMeta(
+    new URLSearchParams('name=Care+Plus+Clinic&city=Thane&type=clinic&lang=mr')
+  );
+  assert.equal(clinicMeta.title, 'Care Plus Clinic (Thane) | क्लिनिक ओपीडी दरपत्रक');
+  assert.ok(clinicMeta.description.includes('Thane'));
+
+  const hospitalMeta = buildOgMeta(
+    new URLSearchParams('name=Apex+Hospital&city=Pune&type=hospital')
+  );
+  assert.equal(hospitalMeta.title, 'Apex Hospital (Pune) | Hospital Tariff Card');
+  assert.ok(hospitalMeta.description.includes('ICU'));
+
+  const defaultMeta = buildOgMeta(new URLSearchParams(''));
+  assert.equal(defaultMeta.title, '3-Language Healthcare Rate Card | Hospital, Clinic & Lab');
+  assert.ok(!defaultMeta.title.includes('Shree Sai'));
+
+  const xssMeta = buildOgMeta(
+    new URLSearchParams('name=<script>alert(1)</script>&type=lab')
+  );
+  const sampleHtml = '<html><head><title>Old</title><meta property="og:title" content="Old" /><meta name="description" content="Old" /></head><body><div id="root"></div></body></html>';
+  const injected = injectMetaTags(sampleHtml, xssMeta, 'https://quantum-solutions-demo.vercel.app/?type=lab');
+  assert.ok(!injected.includes('<script>alert(1)</script>'));
+  assert.ok(injected.includes(escapeHtml('<script>alert(1)</script>')));
+  assert.equal((injected.match(/<title>/gi) || []).length, 1);
+  assert.equal((injected.match(/property="og:title"/gi) || []).length, 1);
+  assert.ok(injected.includes('<div id="root"></div>'));
+});
+

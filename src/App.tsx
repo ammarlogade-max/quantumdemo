@@ -90,8 +90,32 @@ export default function App() {
   const t = getTranslations(config.type, lang);
 
   useEffect(() => {
-    document.title = `${config.name} | 3-Language Rate Card`;
-  }, [config.name]);
+    const typeLabel =
+      config.type === 'lab'
+        ? 'Pathology Lab Rate Card'
+        : config.type === 'clinic'
+          ? 'Clinic OPD Rate Card'
+          : 'Hospital Tariff Card';
+    const nextTitle = `${config.name} | ${typeLabel}`;
+    const nextDesc =
+      config.type === 'lab'
+        ? `Official 3-language (Marathi, Hindi, English) pathology lab rate card in ${config.city} — blood tests, health packages, home collection & WhatsApp PDF reports.`
+        : config.type === 'clinic'
+          ? `Official 3-language (Marathi, Hindi, English) clinic rate card in ${config.city} — doctor consultations, minor procedures, ECG/sugar checks & WhatsApp booking.`
+          : `Official 3-language (Marathi, Hindi, English) hospital tariff card in ${config.city} — room & ICU charges, specialist OPD, surgery packages & cashless TPA desk.`;
+    document.title = nextTitle;
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+    setMeta('meta[name="description"]', nextDesc);
+    setMeta('meta[property="og:title"]', nextTitle);
+    setMeta('meta[property="og:description"]', nextDesc);
+    setMeta('meta[property="og:site_name"]', config.name);
+    setMeta('meta[name="twitter:title"]', nextTitle);
+    setMeta('meta[name="twitter:description"]', nextDesc);
+  }, [config.name, config.city, config.type]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
