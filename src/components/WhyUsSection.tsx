@@ -1,10 +1,10 @@
 import {
-  Clock,
-  FileText,
-  Home,
-  Microscope,
+  Activity,
+  FileCheck2,
+  HeartPulse,
   ShieldCheck,
-  UserCheck,
+  Siren,
+  Users,
 } from 'lucide-react';
 import { TranslationDict } from '../data/translations';
 import { Reveal } from './Reveal';
@@ -13,7 +13,7 @@ interface WhyUsSectionProps {
   t: TranslationDict;
 }
 
-const ICONS = [Microscope, UserCheck, Clock, ShieldCheck, Home, FileText];
+const ICONS = [Siren, HeartPulse, Activity, ShieldCheck, FileCheck2, Users];
 
 export function WhyUsSection({ t }: WhyUsSectionProps) {
   return (
@@ -55,7 +55,11 @@ export function WhyUsSection({ t }: WhyUsSectionProps) {
                       </div>
                     </div>
 
-                    <span className="hidden sm:flex w-10 h-10 rounded-lg bg-[#EFF6FF] text-[#0B5CD6] items-center justify-center shrink-0">
+                    <span
+                      className={`hidden sm:flex w-10 h-10 rounded-lg items-center justify-center shrink-0 ${
+                        idx === 0 ? 'bg-rose-50 text-[#DC2626]' : 'bg-[#EFF6FF] text-[#0B5CD6]'
+                      }`}
+                    >
                       <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
                     </span>
                   </article>

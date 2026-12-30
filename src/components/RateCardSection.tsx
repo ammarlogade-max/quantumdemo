@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import {
+  Activity,
   ArrowRight,
+  BedDouble,
   Check,
   Clock,
   FileUp,
-  HeartPulse,
   LayoutGrid,
   List,
   MessageCircle,
-  Microscope,
-  Package,
   Plus,
   Printer,
+  ScanHeart,
   Search,
   SearchX,
+  ShieldCheck,
   ShoppingBag,
   Stethoscope,
   X,
@@ -45,17 +46,17 @@ interface RateCardSectionProps {
 
 const CATEGORIES: Array<'all' | RateCategory> = [
   'all',
+  'rooms',
   'consult',
-  'pathology',
-  'imaging',
-  'packages',
+  'procedures',
+  'diagnostics',
 ];
 
-const CATEGORY_ICONS: Record<RateCategory, typeof Microscope> = {
+const CATEGORY_ICONS: Record<RateCategory, typeof BedDouble> = {
+  rooms: BedDouble,
   consult: Stethoscope,
-  pathology: Microscope,
-  imaging: HeartPulse,
-  packages: Package,
+  procedures: Activity,
+  diagnostics: ScanHeart,
 };
 
 const LANG_BUTTONS: Array<{ code: Language; label: string }> = [
@@ -64,38 +65,47 @@ const LANG_BUTTONS: Array<{ code: Language; label: string }> = [
   { code: 'hi', label: 'हिन्दी' },
 ];
 
-const POPULAR_IDS = new Set(['path-cbc', 'consult-opd', 'pkg-exec']);
+const POPULAR_IDS = new Set([
+  'room-private-deluxe',
+  'room-icu',
+  'consult-specialist',
+  'proc-normal-delivery',
+]);
 
 const RATE_UI: Record<
   Language,
   {
-    fastingReq: string;
-    noFasting: string;
+    cashlessYes: string;
+    directPay: string;
+    perDay: string;
     rxTitle: string;
     rxSub: string;
     rxBtn: string;
   }
 > = {
   en: {
-    fastingReq: 'Fasting Required (8–10 hrs)',
-    noFasting: 'No Fasting Required',
-    rxTitle: "Have a doctor's prescription?",
-    rxSub: 'Send a photo on WhatsApp — we reply with your exact rate quote in 5 minutes.',
-    rxBtn: 'Share Prescription',
+    cashlessYes: 'Cashless TPA Eligible',
+    directPay: 'OPD / Direct Billing',
+    perDay: '/day',
+    rxTitle: 'Need a planned surgery or IPD estimate?',
+    rxSub: "Send your doctor's admission advice on WhatsApp — our TPA desk replies with a written room & package quote.",
+    rxBtn: 'Share Admission Note',
   },
   mr: {
-    fastingReq: 'उपाशीपोटी आवश्यक (८–१० तास)',
-    noFasting: 'उपाशी राहण्याची गरज नाही',
-    rxTitle: 'डॉक्टरांचे प्रिस्क्रिप्शन आहे का?',
-    rxSub: 'व्हॉट्सॲपवर फोटो पाठवा — ५ मिनिटांत मराठी/हिंदी/इंग्रजीत नेमके दर मिळवा.',
-    rxBtn: 'प्रिस्क्रिप्शन पाठवा',
+    cashlessYes: 'कॅशलेस TPA पात्र',
+    directPay: 'ओपीडी / थेट बिलिंग',
+    perDay: '/दिन',
+    rxTitle: 'शस्त्रक्रिया किंवा ॲडमिशनचा अंदाजे खर्च हवा का?',
+    rxSub: 'डॉक्टरांची ॲडमिशन चिठ्ठी व्हॉट्सॲपवर पाठवा — आमचा TPA डेस्क रूम व पॅकेजचा लेखी अंदाज देईल.',
+    rxBtn: 'ॲडमिशन नोट पाठवा',
   },
   hi: {
-    fastingReq: 'खाली पेट आवश्यक (8–10 घंटे)',
-    noFasting: 'खाली पेट ज़रूरी नहीं',
-    rxTitle: 'डॉक्टर का पर्चा (प्रिस्क्रिप्शन) है?',
-    rxSub: 'व्हाट्सएप पर फोटो भेजें — 5 मिनट में सटीक दरें प्राप्त करें।',
-    rxBtn: 'पर्चा भेजें',
+    cashlessYes: 'कैशलेस TPA पात्र',
+    directPay: 'ओपीडी / डायरेक्ट बिलिंग',
+    perDay: '/दिन',
+    rxTitle: 'क्या सर्जरी या भर्ती का अनुमानित खर्च चाहिए?',
+    rxSub: 'डॉक्टर की भर्ती सलाह व्हाट्सएप पर भेजें — हमारा TPA डेस्क रूम और पैकेज का लिखित अनुमान देगा।',
+    rxBtn: 'एडमिशन नोट भेजें',
   },
 };
 
@@ -134,14 +144,14 @@ export function RateCardSection({
       className="scroll-mt-24 py-14 sm:py-20 bg-[#F4F8FC] border-b border-slate-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Print-only Clinic Letterhead */}
+        {/* Print-only Hospital Letterhead */}
         <div className="print-only mb-6 pb-4 border-b-2 border-[#0F172A]">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="font-display text-2xl font-bold text-[#0F172A]">{config.name}</h1>
               <p className="text-sm text-slate-700 mt-0.5">{config.address}</p>
               <p className="text-xs text-slate-600 mt-1">
-                {config.doctorName} · {config.doctorQualification} · +91 {config.phone}
+                {config.doctorName} · {config.doctorQualification} · 24×7 Helpline: +91 {config.phone}
               </p>
             </div>
             <div className="text-right text-xs text-slate-600 shrink-0">
@@ -174,7 +184,7 @@ export function RateCardSection({
               <div
                 className="inline-flex items-center bg-white p-1 rounded-lg border border-slate-200 shadow-2xs"
                 role="tablist"
-                aria-label="Rate card language"
+                aria-label="Tariff card language"
               >
                 {LANG_BUTTONS.map((btn) => {
                   const isActive = lang === btn.code;
@@ -249,7 +259,7 @@ export function RateCardSection({
         {/* Search + Underline Department Tabs Card */}
         <div className="bg-white border border-slate-200 rounded-xl px-4 pt-4 pb-0 sm:px-6 mb-6 shadow-2xs no-print">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 pb-3.5">
-            <div className="relative w-full lg:w-[400px] shrink-0">
+            <div className="relative w-full lg:w-[420px] shrink-0">
               <Search
                 className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 strokeWidth={2}
@@ -282,7 +292,7 @@ export function RateCardSection({
           <div
             className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar border-t border-slate-100"
             role="group"
-            aria-label="Filter services by department"
+            aria-label="Filter hospital tariffs by department"
           >
             {CATEGORIES.map((cat) => {
               const active = activeCategory === cat;
@@ -309,7 +319,7 @@ export function RateCardSection({
           </div>
         </div>
 
-        {/* Main Rate Card Content */}
+        {/* Main Tariff Content */}
         <div id="rate-card-shell" key={`${lang}-${viewMode}`} className="lang-transition">
           {filtered.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-xl py-16 px-6 text-center space-y-3">
@@ -333,13 +343,13 @@ export function RateCardSection({
             </div>
           ) : (
             <>
-              {/* Tata 1mg / Orange Health Anatomy Test Cards */}
+              {/* Crisp Hospital Tariff Cards */}
               {viewMode === 'cards' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 no-print">
                   {filtered.map((item) => {
                     const isAdded = shortlistIds.includes(item.id);
                     const isPopular = POPULAR_IDS.has(item.id);
-                    const Icon = CATEGORY_ICONS[item.category] || Microscope;
+                    const Icon = CATEGORY_ICONS[item.category] || BedDouble;
                     const waUrl = buildWhatsAppBookingUrl(config, item.name.en, item.rate);
 
                     return (
@@ -353,7 +363,15 @@ export function RateCardSection({
                       >
                         <div className="space-y-3">
                           <div className="flex items-start justify-between gap-3">
-                            <span className="w-9 h-9 rounded-lg bg-[#EFF6FF] text-[#0B5CD6] flex items-center justify-center shrink-0">
+                            <span
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                                item.category === 'rooms'
+                                  ? 'bg-teal-50 text-[#0D9488]'
+                                  : item.category === 'procedures'
+                                    ? 'bg-rose-50 text-[#DC2626]'
+                                    : 'bg-[#EFF6FF] text-[#0B5CD6]'
+                              }`}
+                            >
                               <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
                             </span>
                             <div className="flex items-center gap-2 pt-0.5">
@@ -374,25 +392,27 @@ export function RateCardSection({
                             </p>
                           </div>
 
-                          {/* Real Diagnostic Prep & Turnaround Line */}
+                          {/* Hospital Stay / Basis & Cashless TPA Indicator */}
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-medium pt-0.5">
                             <span className="inline-flex items-center gap-1 text-slate-600">
                               <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" strokeWidth={2} />
                               <span>{item.turnaround[lang]}</span>
                             </span>
-                            {item.fastingRequired !== undefined && (
+                            {item.cashlessEligible !== undefined && (
                               <span
-                                className={`inline-flex items-center gap-1.5 ${
-                                  item.fastingRequired ? 'text-amber-700' : 'text-[#0D9488]'
+                                className={`inline-flex items-center gap-1 ${
+                                  item.cashlessEligible ? 'text-emerald-700' : 'text-slate-500'
                                 }`}
                               >
-                                <span
-                                  aria-hidden="true"
-                                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                    item.fastingRequired ? 'bg-amber-500' : 'bg-[#0D9488]'
-                                  }`}
-                                />
-                                <span>{item.fastingRequired ? ui.fastingReq : ui.noFasting}</span>
+                                {item.cashlessEligible ? (
+                                  <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] shrink-0" strokeWidth={2.2} />
+                                ) : (
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"
+                                  />
+                                )}
+                                <span>{item.cashlessEligible ? ui.cashlessYes : ui.directPay}</span>
                               </span>
                             )}
                           </div>
@@ -401,6 +421,11 @@ export function RateCardSection({
                         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
                           <div className="font-display text-xl font-extrabold text-[#0F172A] tabular-nums">
                             {formatINR(item.rate)}
+                            {item.isPerDay && (
+                              <span className="text-xs font-semibold text-slate-500 ml-0.5">
+                                {ui.perDay}
+                              </span>
+                            )}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <button
@@ -436,7 +461,7 @@ export function RateCardSection({
                 </div>
               )}
 
-              {/* Full Printable Hospital Rate Table */}
+              {/* Full Printable Hospital Tariff Table (MH Bill 2026 Reception Format) */}
               <div
                 className={`bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs ${
                   viewMode === 'table' ? 'block' : 'hidden print-desktop-table'
@@ -480,6 +505,11 @@ export function RateCardSection({
                             </td>
                             <td className="py-3.5 px-4 text-right font-display font-bold text-base text-[#0F172A] tabular-nums whitespace-nowrap">
                               {formatINR(item.rate)}
+                              {item.isPerDay && (
+                                <span className="text-xs font-medium text-slate-500 ml-0.5">
+                                  {ui.perDay}
+                                </span>
+                              )}
                             </td>
                             <td className="py-3.5 px-5 text-right whitespace-nowrap no-print">
                               <div className="inline-flex items-center gap-2">
@@ -521,7 +551,7 @@ export function RateCardSection({
           )}
         </div>
 
-        {/* High-Conversion Prescription Photo Quote Bar (Tata 1mg / Redcliffe Pattern) */}
+        {/* High-Conversion Admission Note / Cashless Estimate Bar */}
         <Reveal>
           <div className="mt-8 bg-[#0F172A] text-white rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
             <div className="flex items-start sm:items-center gap-4 min-w-0">
@@ -541,7 +571,7 @@ export function RateCardSection({
               href={rxWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold px-5 py-3 min-h-[46px] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2.2} />
               <span>{ui.rxBtn}</span>
@@ -549,7 +579,7 @@ export function RateCardSection({
           </div>
         </Reveal>
 
-        {/* More Tests Available — Clean 3-Column Directory */}
+        {/* Speciality Departments Directory */}
         <div className="mt-10 bg-white border border-slate-200 rounded-xl p-6 sm:p-7 no-print">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
             <h3 className="font-display font-bold text-lg text-[#0F172A]">
@@ -568,18 +598,18 @@ export function RateCardSection({
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
-            {t.moreTestsList.map((testName) => {
-              const waUrl = buildWhatsAppBookingUrl(config, testName);
+            {t.moreTestsList.map((deptName) => {
+              const waUrl = buildWhatsAppBookingUrl(config, `${deptName} OPD Consultation`);
               return (
                 <a
-                  key={testName}
+                  key={deptName}
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 hover:border-[#0B5CD6] transition-colors"
                 >
                   <span className="text-sm font-medium text-slate-700 group-hover:text-[#0B5CD6] transition-colors">
-                    {testName}
+                    {deptName}
                   </span>
                   <ArrowRight
                     className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#0B5CD6] group-hover:translate-x-0.5 transition-all shrink-0"
@@ -600,7 +630,7 @@ export function RateCardSection({
         </div>
       </div>
 
-      {/* Sticky Bottom Estimate Cart Bar (Tata 1mg / Redcliffe Mobile & Desktop Checkout Pattern) */}
+      {/* Sticky Bottom Estimate Cart Bar */}
       {selectedCount > 0 && (
         <div
           role="region"

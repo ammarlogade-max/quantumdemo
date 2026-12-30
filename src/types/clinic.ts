@@ -2,7 +2,7 @@ export type Language = 'en' | 'mr' | 'hi';
 
 export type EstablishmentType = 'clinic' | 'hospital' | 'lab';
 
-export type RateCategory = 'consult' | 'pathology' | 'imaging' | 'packages';
+export type RateCategory = 'rooms' | 'consult' | 'procedures' | 'diagnostics';
 
 export interface LocalizedText {
   en: string;
@@ -18,7 +18,8 @@ export interface RateItem {
   name: LocalizedText;
   description: LocalizedText;
   featuredFor?: EstablishmentType[];
-  fastingRequired?: boolean;
+  cashlessEligible?: boolean;
+  isPerDay?: boolean;
 }
 
 export interface ClinicConfig {

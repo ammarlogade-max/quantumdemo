@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
+  BedDouble,
   Building2,
   ChevronRight,
   Clock,
   FileDown,
-  Home,
   MapPin,
   Menu,
   MessageCircle,
@@ -12,6 +12,7 @@ import {
   Plus,
   ReceiptText,
   ShieldCheck,
+  Siren,
   Star,
   Stethoscope,
   X,
@@ -39,22 +40,22 @@ const LANG_OPTIONS: Array<{ code: Language; label: string; shortLabel: string }>
 
 const STATUS_COPY: Record<Language, Record<LiveClinicStatus['labelKey'], string>> = {
   en: {
-    openMorning: 'Open now · Morning OPD',
-    openEvening: 'Open now · Evening OPD',
-    openLabOnly: 'Lab open now',
-    afterHours: 'WhatsApp booking open',
+    openMorning: '24×7 Emergency · Morning OPD Open',
+    openEvening: '24×7 Emergency · Evening OPD Open',
+    openEmergencyOnly: '24×7 Emergency & ICU Open',
+    openEmergencyNight: '24×7 Night Emergency Open',
   },
   mr: {
-    openMorning: 'सुरू आहे · सकाळची ओपीडी',
-    openEvening: 'सुरू आहे · सायं. ओपीडी',
-    openLabOnly: 'लॅब सुरू आहे',
-    afterHours: 'व्हॉट्सॲप बुकिंग सुरू',
+    openMorning: '२४×७ इमर्जन्सी · सकाळची ओपीडी सुरू',
+    openEvening: '२४×७ इमर्जन्सी · सायं. ओपीडी सुरू',
+    openEmergencyOnly: '२४×७ इमर्जन्सी व आयसीयू सुरू',
+    openEmergencyNight: '२४×७ रात्रीची इमर्जन्सी सुरू',
   },
   hi: {
-    openMorning: 'अभी खुला · सुबह ओपीडी',
-    openEvening: 'अभी खुला · शाम ओपीडी',
-    openLabOnly: 'लैब अभी खुली है',
-    afterHours: 'व्हाट्सएप बुकिंग खुली',
+    openMorning: '24×7 इमरजेंसी · सुबह ओपीडी खुली',
+    openEvening: '24×7 इमरजेंसी · शाम ओपीडी खुली',
+    openEmergencyOnly: '24×7 इमरजेंसी व आईसीयू खुले',
+    openEmergencyNight: '24×7 रात्रि इमरजेंसी खुली',
   },
 };
 
@@ -65,6 +66,7 @@ const MOBILE_UI: Record<
     menuLabel: string;
     closeLabel: string;
     languageTitle: string;
+    admissionLabel: string;
     doctorsLabel: string;
     reviewsLabel: string;
     callNow: string;
@@ -72,33 +74,36 @@ const MOBILE_UI: Record<
   }
 > = {
   en: {
-    bookShort: 'Book',
+    bookShort: 'Book OPD',
     menuLabel: 'Open menu',
     closeLabel: 'Close menu',
     languageTitle: 'Select Language',
-    doctorsLabel: 'Consulting Doctors',
-    reviewsLabel: 'Patient Reviews',
-    callNow: 'Call Clinic',
+    admissionLabel: 'Rooms & Cashless TPA',
+    doctorsLabel: 'Specialist Doctors',
+    reviewsLabel: 'Patient Stories',
+    callNow: 'Call Emergency',
     waBook: 'Book on WhatsApp',
   },
   mr: {
-    bookShort: 'बुक',
+    bookShort: 'ओपीडी बुक',
     menuLabel: 'मेनू उघडा',
     closeLabel: 'मेनू बंद करा',
     languageTitle: 'भाषा निवडा',
-    doctorsLabel: 'आमचे डॉक्टर्स',
+    admissionLabel: 'रूम व कॅशलेस TPA',
+    doctorsLabel: 'तज्ज्ञ डॉक्टर्स',
     reviewsLabel: 'रुग्णांचे अनुभव',
-    callNow: 'कॉल करा',
+    callNow: 'इमर्जन्सी कॉल',
     waBook: 'व्हॉट्सॲपवर बुक करा',
   },
   hi: {
-    bookShort: 'बुक',
+    bookShort: 'ओपीडी बुक',
     menuLabel: 'मेनू खोलें',
     closeLabel: 'मेनू बंद करें',
     languageTitle: 'भाषा चुनें',
-    doctorsLabel: 'हमारे डॉक्टर',
-    reviewsLabel: 'मरीज़ समीक्षाएं',
-    callNow: 'कॉल करें',
+    admissionLabel: 'रूम व कैशलेस TPA',
+    doctorsLabel: 'विशेषज्ञ डॉक्टर',
+    reviewsLabel: 'मरीज़ अनुभव',
+    callNow: 'इमरजेंसी कॉल',
     waBook: 'व्हाट्सएप पर बुक करें',
   },
 };
@@ -150,8 +155,8 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
 
   const mobileLinks = [
     { href: '#rate-card', label: t.navRateCard, Icon: ReceiptText, color: 'text-[#0B5CD6] bg-[#EFF6FF]' },
-    { href: '#home-collection', label: t.homeCaptionTitle, Icon: Home, color: 'text-[#16A34A] bg-emerald-50' },
-    { href: '#why-us', label: t.navWhyUs, Icon: ShieldCheck, color: 'text-[#0D9488] bg-teal-50' },
+    { href: '#admission', label: mobile.admissionLabel, Icon: BedDouble, color: 'text-[#0D9488] bg-teal-50' },
+    { href: '#why-us', label: t.navWhyUs, Icon: ShieldCheck, color: 'text-[#16A34A] bg-emerald-50' },
     { href: '#facilities', label: t.navFacility, Icon: Building2, color: 'text-slate-700 bg-slate-100' },
     { href: '#doctors', label: mobile.doctorsLabel, Icon: Stethoscope, color: 'text-[#0B5CD6] bg-[#EFF6FF]' },
     { href: '#reports', label: t.navReports, Icon: FileDown, color: 'text-[#0D9488] bg-teal-50' },
@@ -161,12 +166,12 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
 
   return (
     <div className="sticky top-0 z-40 no-print">
-      {/* Slim Authoritative Utility Bar */}
+      {/* Slim Authoritative 24x7 Hospital Utility Bar */}
       <div className="bg-[#0F172A] text-slate-200">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-9 sm:h-9 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs min-w-0">
-            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-400 whitespace-nowrap truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-rose-400 whitespace-nowrap truncate">
+              <Siren className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
               <span className="truncate">{STATUS_COPY[lang][status.labelKey]}</span>
             </span>
             <span className="hidden sm:inline text-slate-600" aria-hidden="true">|</span>
@@ -254,14 +259,14 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
             <a href="#rate-card" className="hover:text-[#0B5CD6] transition-colors whitespace-nowrap shrink-0 py-1">
               {t.navRateCard}
             </a>
-            <a href="#home-collection" className="hover:text-[#0B5CD6] transition-colors whitespace-nowrap shrink-0 py-1">
-              {t.homeCaptionTitle}
-            </a>
-            <a href="#why-us" className="hover:text-[#0B5CD6] transition-colors whitespace-nowrap shrink-0 py-1">
-              {t.navWhyUs}
+            <a href="#admission" className="hover:text-[#0B5CD6] transition-colors whitespace-nowrap shrink-0 py-1">
+              {mobile.admissionLabel}
             </a>
             <a href="#facilities" className="hover:text-[#0B5CD6] transition-colors whitespace-nowrap shrink-0 py-1">
               {t.navFacility}
+            </a>
+            <a href="#doctors" className="hover:text-[#0B5CD6] transition-colors whitespace-nowrap shrink-0 py-1">
+              {mobile.doctorsLabel}
             </a>
             <a href="#contact" className="hover:text-[#0B5CD6] transition-colors whitespace-nowrap shrink-0 py-1">
               {t.navContact}
@@ -288,13 +293,13 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
               <span>{t.navBookWa}</span>
             </a>
 
-            {/* Mobile Call Button (compact icon on phones < sm) */}
+            {/* Mobile Emergency Call Button (compact icon on phones < sm) */}
             <a
               href={`tel:+91${config.phone}`}
               aria-label={mobile.callNow}
-              className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 bg-white text-[#0F172A] active:bg-slate-50 transition-colors"
+              className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-rose-200 bg-rose-50 text-[#DC2626] active:bg-rose-100 transition-colors"
             >
-              <Phone className="w-[18px] h-[18px]" strokeWidth={2.1} />
+              <Phone className="w-[18px] h-[18px]" strokeWidth={2.2} />
             </a>
 
             {/* Mobile Hamburger Button (< lg) */}
@@ -386,7 +391,7 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
                 <div className="grid grid-cols-2 gap-2.5 pt-1">
                   <a
                     href={`tel:+91${config.phone}`}
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl bg-[#0F172A] active:bg-slate-800 text-white text-sm font-semibold"
+                    className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl bg-[#DC2626] active:bg-[#B91C1C] text-white text-sm font-semibold"
                   >
                     <Phone className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                     <span>{mobile.callNow}</span>

@@ -1,15 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  applyTariffDiff,
   buildClientUrl,
+  buildWhatsAppAdmissionUrl,
   buildWhatsAppBookingUrl,
-  buildWhatsAppHomeCollectionUrl,
+  buildWhatsAppEmergencyUrl,
   buildWhatsAppPrescriptionUrl,
   buildWhatsAppQuickBookUrl,
   buildWhatsAppReportUrl,
   buildWhatsAppSalesPitchUrl,
   buildWhatsAppShortlistUrl,
   calculateShortlistTotal,
+  countTariffChanges,
+  decodeTariffDiff,
+  encodeTariffDiff,
   filterRateItems,
   formatINR,
   getLiveClinicStatus,
@@ -25,33 +30,35 @@ const sampleItems: RateItem[] = [
   {
     id: '1',
     category: 'consult',
-    rate: 500,
-    turnaround: { en: 'Same Visit', mr: 'त्याच वेळी', hi: 'उसी समय' },
+    rate: 800,
+    turnaround: { en: 'By Slot', mr: 'स्लॉटनुसार', hi: 'स्लॉट से' },
     name: {
-      en: 'OPD General Consultation',
-      mr: 'ओपीडी सामान्य तपासणी',
-      hi: 'ओपीडी सामान्य परामर्श',
+      en: 'Super-Speciality OPD Consult',
+      mr: 'सुपर-स्पेशालिटी ओपीडी तपासणी',
+      hi: 'सुपर-स्पेशलिटी ओपीडी परामर्श',
     },
     description: {
-      en: 'Physical exam and prescription',
-      mr: 'तपासणी व उपचार सल्ला',
-      hi: 'जांच और उपचार परामर्श',
+      en: 'Senior specialist consultation',
+      mr: 'वरिष्ठ तज्ज्ञ डॉक्टर सल्ला',
+      hi: 'वरिष्ठ विशेषज्ञ डॉक्टर परामर्श',
     },
   },
   {
     id: '2',
-    category: 'pathology',
-    rate: 550,
-    turnaround: { en: '6 Hours', mr: '६ तास', hi: '6 घंटे' },
+    category: 'rooms',
+    rate: 7500,
+    isPerDay: true,
+    cashlessEligible: true,
+    turnaround: { en: 'Per Day', mr: 'प्रति दिन', hi: 'प्रति दिन' },
     name: {
-      en: 'Thyroid Profile (T3, T4, TSH)',
-      mr: 'थायरॉईड प्रोफाईल (T3, T4, TSH)',
-      hi: 'थायराइड प्रोफाइल (T3, T4, TSH)',
+      en: 'ICU / Critical Care Bed',
+      mr: 'आयसीयू (ICU) बेड',
+      hi: 'आईसीयू (ICU) बेड',
     },
     description: {
-      en: 'Automated hormone panel',
-      mr: 'हार्मोन तपासणी',
-      hi: 'हार्मोन जांच',
+      en: 'Glass-bay monitoring bed',
+      mr: 'अतिदक्षता विभाग बेड',
+      hi: 'क्रिटिकल केयर बेड',
     },
   },
 ];
@@ -69,59 +76,138 @@ test('isValidIndianPhone checks 10-digit and +91 formats', () => {
   assert.equal(isValidIndianPhone(''), false);
 });
 
-test('getLiveClinicStatus computes IST OPD windows accurately', () => {
-  // Monday 05:00 UTC = 10:30 IST -> Morning OPD Open
+test('getLiveClinicStatus computes IST OPD and 24x7 Emergency windows accurately', () => {
+  // Monday 05:00 UTC = 10:30 IST -> Morning Specialist OPD
   assert.deepEqual(getLiveClinicStatus(new Date('2026-12-28T05:00:00Z')), {
     isOpen: true,
     labelKey: 'openMorning',
   });
-  // Monday 13:00 UTC = 18:30 IST -> Evening OPD Open
+  // Monday 13:00 UTC = 18:30 IST -> Evening Specialist OPD
   assert.deepEqual(getLiveClinicStatus(new Date('2026-12-28T13:00:00Z')), {
     isOpen: true,
     labelKey: 'openEvening',
   });
-  // Monday 09:30 UTC = 15:00 IST -> Lab Only Open
+  // Monday 09:30 UTC = 15:00 IST -> 24x7 Emergency Open
   assert.deepEqual(getLiveClinicStatus(new Date('2026-12-28T09:30:00Z')), {
     isOpen: true,
-    labelKey: 'openLabOnly',
+    labelKey: 'openEmergencyOnly',
   });
-  // Monday 18:30 UTC = 00:00 IST -> After Hours
+  // Monday 18:30 UTC = 00:00 IST -> 24x7 Night Emergency Open
   assert.deepEqual(getLiveClinicStatus(new Date('2026-12-28T18:30:00Z')), {
-    isOpen: false,
-    labelKey: 'afterHours',
+    isOpen: true,
+    labelKey: 'openEmergencyNight',
   });
 });
 
-test('calculateShortlistTotal sums selected tests cleanly', () => {
+test('calculateShortlistTotal sums selected hospital tariffs cleanly', () => {
   const result = calculateShortlistTotal(sampleItems, ['1', '2']);
   assert.equal(result.count, 2);
-  assert.equal(result.total, 1050);
+  assert.equal(result.total, 8300);
   const empty = calculateShortlistTotal(sampleItems, ['missing']);
   assert.equal(empty.count, 0);
   assert.equal(empty.total, 0);
 });
 
-test('normalizeEstablishmentType maps common aliases cleanly', () => {
+test('normalizeEstablishmentType defaults to hospital and maps common aliases', () => {
   assert.equal(normalizeEstablishmentType('lab'), 'lab');
   assert.equal(normalizeEstablishmentType('Pathology'), 'lab');
   assert.equal(normalizeEstablishmentType('hospital'), 'hospital');
   assert.equal(normalizeEstablishmentType('clinic'), 'clinic');
-  assert.equal(normalizeEstablishmentType('unknown'), 'clinic');
+  assert.equal(normalizeEstablishmentType('unknown'), 'hospital');
 });
 
-test('parseClinicParams extracts personalized fields and visibility flags', () => {
-  const { config, flags, initialLang } = parseClinicParams(
-    '?name=Aarogya+Lab&city=Baner,+Pune&phone=9822011223&type=lab&doc=Dr.+Meera+Joshi&preview=client&lang=mr'
+test('parseClinicParams hides admin by default and reveals only on ?admin=true', () => {
+  const defaults = parseClinicParams('');
+  assert.equal(defaults.config.type, 'hospital');
+  assert.equal(defaults.flags.hideAdmin, true);
+  assert.equal(defaults.flags.openAdmin, false);
+
+  const adminMode = parseClinicParams('?admin=true');
+  assert.equal(adminMode.flags.hideAdmin, false);
+  assert.equal(adminMode.flags.openAdmin, true);
+
+  const blockedOverride = parseClinicParams('?admin=true&preview=client');
+  assert.equal(blockedOverride.flags.hideAdmin, true);
+  assert.equal(blockedOverride.flags.openAdmin, false);
+
+  const { config, flags, initialLang, encodedTariffs } = parseClinicParams(
+    '?name=Sahyadri+City+Hospital&city=Baner,+Pune&phone=9822011223&type=hospital&doc=Dr.+Patil&lang=mr&tariffs=abc123'
   );
-  assert.equal(config.name, 'Aarogya Lab');
+  assert.equal(config.name, 'Sahyadri City Hospital');
   assert.equal(config.city, 'Baner, Pune');
   assert.equal(config.phone, '9822011223');
-  assert.equal(config.type, 'lab');
-  assert.equal(config.doctorName, 'Dr. Meera Joshi');
+  assert.equal(config.type, 'hospital');
+  assert.equal(config.doctorName, 'Dr. Patil');
   assert.equal(flags.hideAdmin, true);
   assert.equal(flags.openAdmin, false);
   assert.equal(flags.hasCustomParams, true);
   assert.equal(initialLang, 'mr');
+  assert.equal(encodedTariffs, 'abc123');
+});
+
+test('tariff diff encodes price updates, deletions, and Marathi/Hindi additions into URLs', () => {
+  assert.equal(encodeTariffDiff(sampleItems, sampleItems), '');
+  assert.equal(countTariffChanges(sampleItems, sampleItems), 0);
+
+  const customAdded = normalizeRateItemInput({
+    id: 'custom-vip-1',
+    nameEn: 'VIP Suite Room',
+    nameMr: 'व्हीआयपी सूट रूम',
+    nameHi: 'वीआईपी सुइट रूम',
+    category: 'rooms',
+    rate: 12000,
+    turnaroundEn: 'Per Day',
+  })!;
+
+  const edited: RateItem[] = [
+    customAdded,
+    {
+      ...sampleItems[1],
+      rate: 9200,
+      name: { ...sampleItems[1].name, en: 'Deluxe ICU Bed' },
+    },
+    // sampleItems[0] deleted
+  ];
+
+  assert.equal(countTariffChanges(sampleItems, edited), 3);
+  const encoded = encodeTariffDiff(sampleItems, edited);
+  assert.ok(encoded.length > 0);
+  assert.ok(!/[+/=]/.test(encoded), 'Encoded diff must be URL-safe base64');
+
+  const decoded = decodeTariffDiff(encoded);
+  assert.ok(decoded);
+  const applied = applyTariffDiff(sampleItems, decoded);
+  assert.equal(applied.length, 2);
+  assert.equal(applied[0].id, 'custom-vip-1');
+  assert.equal(applied[0].name.mr, 'व्हीआयपी सूट रूम');
+  assert.equal(applied[0].name.hi, 'वीआईपी सुइट रूम');
+  assert.equal(applied[0].rate, 12000);
+  assert.equal(applied[1].id, '2');
+  assert.equal(applied[1].rate, 9200);
+  assert.equal(applied[1].name.en, 'Deluxe ICU Bed');
+  assert.equal(applied[1].isPerDay, true);
+  assert.equal(applied[1].cashlessEligible, true);
+
+  assert.equal(decodeTariffDiff('%%%not-valid-base64%%%'), null);
+  assert.deepEqual(applyTariffDiff(sampleItems, null), sampleItems);
+
+  const url = buildClientUrl(
+    'https://quantum-solutions-demo.vercel.app/',
+    {
+      name: 'Apex Hospital',
+      type: 'hospital',
+      city: 'Pune',
+      address: 'Pune',
+      phone: '9876543210',
+      doctorName: 'Dr. Joshi',
+      doctorQualification: 'MS',
+      doctorExperience: '15 Years',
+    },
+    { clientPreview: true, encodedTariffs: encoded }
+  );
+  assert.ok(url.includes(`tariffs=${encoded}`));
+  assert.ok(!url.includes('admin='));
+  assert.equal(parseClinicParams(url.split('?')[1]).flags.hideAdmin, true);
 });
 
 test('buildClientUrl creates clean shareable link with optional preview flag', () => {
@@ -143,77 +229,79 @@ test('buildClientUrl creates clean shareable link with optional preview flag', (
   assert.match(url, /type=hospital/);
   assert.match(url, /phone=9988776655/);
   assert.match(url, /preview=client/);
+  assert.doesNotMatch(url, /tariffs=/);
+  assert.doesNotMatch(url, /admin=/);
 });
 
-test('filterRateItems supports category filter and multilingual search', () => {
+test('filterRateItems supports hospital category filter and multilingual search', () => {
   assert.equal(filterRateItems(sampleItems, 'all', '').length, 2);
-  assert.equal(filterRateItems(sampleItems, 'pathology', '').length, 1);
-  assert.equal(filterRateItems(sampleItems, 'all', 'थायरॉईड').length, 1);
-  assert.equal(filterRateItems(sampleItems, 'all', 'थायराइड').length, 1);
-  assert.equal(filterRateItems(sampleItems, 'consult', 'thyroid').length, 0);
+  assert.equal(filterRateItems(sampleItems, 'rooms', '').length, 1);
+  assert.equal(filterRateItems(sampleItems, 'all', 'आयसीयू').length, 1);
+  assert.equal(filterRateItems(sampleItems, 'all', 'आईसीयू').length, 1);
+  assert.equal(filterRateItems(sampleItems, 'consult', 'icu').length, 0);
 });
 
 test('formatINR formats Indian locale currency cleanly', () => {
-  assert.equal(formatINR(1999), '₹1,999');
-  assert.equal(formatINR(500), '₹500');
+  assert.equal(formatINR(58000), '₹58,000');
+  assert.equal(formatINR(7500), '₹7,500');
   assert.equal(formatINR(0), '₹0');
 });
 
-test('WhatsApp booking, shortlist, quick-book and sales pitch URLs encode cleanly', () => {
+test('WhatsApp hospital booking, shortlist, admission, emergency and sales pitch URLs encode cleanly', () => {
   const cfg = {
-    name: 'Sai Clinic',
-    type: 'clinic' as const,
+    name: 'Shree Sai Hospital',
+    type: 'hospital' as const,
     city: 'Pune',
     address: 'Pune',
     phone: '9822011223',
     doctorName: 'Dr. A',
-    doctorQualification: 'MBBS',
-    doctorExperience: '10 Years',
+    doctorQualification: 'MS',
+    doctorExperience: '18 Years',
   };
-  const booking = buildWhatsAppBookingUrl(cfg, 'CBC', 350);
+  const booking = buildWhatsAppBookingUrl(cfg, 'ICU / Critical Care Bed', 7500);
   assert.ok(booking.startsWith('https://wa.me/919822011223?text='));
-  assert.ok(decodeURIComponent(booking).includes('CBC (₹350)'));
+  assert.ok(decodeURIComponent(booking).includes('ICU / Critical Care Bed (₹7,500)'));
 
   const shortlist = buildWhatsAppShortlistUrl(cfg, sampleItems);
-  assert.ok(decodeURIComponent(shortlist).includes('Estimated Total: ₹1,050'));
+  assert.ok(decodeURIComponent(shortlist).includes('Estimated Base Total: ₹8,300'));
+  assert.ok(decodeURIComponent(shortlist).includes('/day'));
 
   const quick = buildWhatsAppQuickBookUrl(cfg, {
     patientName: 'Amit Patil',
     patientPhone: '9988776655',
-    service: 'Full Body Checkup',
+    service: 'Cardiology OPD',
     slot: 'Morning (9 AM – 1 PM)',
   });
   assert.ok(decodeURIComponent(quick).includes('Amit Patil'));
 
-  const pitch = buildWhatsAppSalesPitchUrl(cfg, 'https://example.com/?name=Sai+Clinic');
+  const pitch = buildWhatsAppSalesPitchUrl(cfg, 'https://example.com/?name=Shree+Sai+Hospital');
   assert.ok(pitch.startsWith('https://wa.me/919822011223?text='));
-  assert.ok(decodeURIComponent(pitch).includes('Quantum Digital Solutions'));
+  assert.ok(decodeURIComponent(pitch).includes('Hospital Website & Tariff Card'));
 
-  const report = buildWhatsAppReportUrl(cfg, 'SS-2026-042');
-  assert.ok(decodeURIComponent(report).includes('SS-2026-042'));
+  const report = buildWhatsAppReportUrl(cfg, 'SH-2026-104');
+  assert.ok(decodeURIComponent(report).includes('SH-2026-104'));
 
-  const home = buildWhatsAppHomeCollectionUrl(cfg);
-  assert.ok(decodeURIComponent(home).includes('Home Blood Sample Collection'));
+  const admission = buildWhatsAppAdmissionUrl(cfg, 'Private Deluxe AC Room');
+  assert.ok(decodeURIComponent(admission).includes('Private Deluxe AC Room'));
 
-  const homeWithSlot = buildWhatsAppHomeCollectionUrl(cfg, '06:30–08:00 AM');
-  assert.ok(decodeURIComponent(homeWithSlot).includes('06:30–08:00 AM'));
+  const emergency = buildWhatsAppEmergencyUrl(cfg);
+  assert.ok(decodeURIComponent(emergency).toLowerCase().includes('emergency'));
 
   const rx = buildWhatsAppPrescriptionUrl(cfg);
-  assert.ok(rx.startsWith('https://wa.me/919822011223?text='));
-  assert.ok(decodeURIComponent(rx).toLowerCase().includes('prescription'));
+  assert.ok(decodeURIComponent(rx).toLowerCase().includes('admission'));
 });
 
 test('normalizeRateItemInput rejects invalid entries and builds valid items', () => {
   assert.equal(normalizeRateItemInput({ nameEn: '  ', category: 'consult', rate: 300 }), null);
-  assert.equal(normalizeRateItemInput({ nameEn: 'Vitamin D', category: 'pathology', rate: -10 }), null);
+  assert.equal(normalizeRateItemInput({ nameEn: 'ICU Bed', category: 'rooms', rate: -10 }), null);
   const created = normalizeRateItemInput({
-    nameEn: 'Vitamin B12 Test',
-    category: 'pathology',
-    rate: 750,
+    nameEn: 'Deluxe Suite Room',
+    category: 'rooms',
+    rate: 6500,
     turnaroundEn: 'Same Day',
   });
   assert.ok(created);
-  assert.equal(created?.rate, 750);
-  assert.equal(created?.name.en, 'Vitamin B12 Test');
+  assert.equal(created?.rate, 6500);
+  assert.equal(created?.name.en, 'Deluxe Suite Room');
   assert.equal(created?.turnaround.mr, 'त्याच दिवशी');
 });

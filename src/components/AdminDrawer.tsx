@@ -21,13 +21,18 @@ import {
   RateCategory,
   RateItem,
 } from '../types/clinic';
+import { DEFAULT_RATE_CARD } from '../data/rateCard';
 import {
   buildClientUrl,
   buildWhatsAppSalesPitchUrl,
+  countTariffChanges,
+  encodeTariffDiff,
   formatINR,
   normalizeRateItemInput,
   sanitizePhone,
 } from '../utils/clinicUtils';
+
+const LIVE_VERCEL_URL = 'https://quantum-solutions-demo.vercel.app/';
 
 interface AdminDrawerProps {
   isOpen: boolean;
@@ -47,16 +52,16 @@ interface AdminDrawerProps {
 type DrawerTab = 'brand' | 'rates' | 'share';
 
 const TYPE_OPTIONS: Array<{ value: EstablishmentType; label: string }> = [
-  { value: 'clinic', label: 'Clinic' },
   { value: 'hospital', label: 'Hospital' },
+  { value: 'clinic', label: 'Clinic' },
   { value: 'lab', label: 'Pathology Lab' },
 ];
 
 const CATEGORY_OPTIONS: Array<{ value: RateCategory; label: string }> = [
-  { value: 'consult', label: 'Consultation' },
-  { value: 'pathology', label: 'Pathology & Lab' },
-  { value: 'imaging', label: 'Imaging & ECG' },
-  { value: 'packages', label: 'Health Packages' },
+  { value: 'rooms', label: 'Room & ICU Tariff' },
+  { value: 'consult', label: 'Specialist OPD' },
+  { value: 'procedures', label: 'Surgery & Packages' },
+  { value: 'diagnostics', label: 'Imaging & Lab' },
 ];
 
 export function AdminDrawer({
@@ -75,17 +80,22 @@ export function AdminDrawer({
 }: AdminDrawerProps) {
   const [tab, setTab] = useState<DrawerTab>('brand');
   const [draft, setDraft] = useState<ClinicConfig>(config);
-  const [clientPreviewFlag, setClientPreviewFlag] = useState(true);
+  const [baseUrlInput, setBaseUrlInput] = useState<string>(() =>
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`
+      : LIVE_VERCEL_URL
+  );
   const [copied, setCopied] = useState(false);
+  const [copiedAdmin, setCopiedAdmin] = useState(false);
 
   // Rate card editor state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newNameEn, setNewNameEn] = useState('');
   const [newNameMr, setNewNameMr] = useState('');
   const [newNameHi, setNewNameHi] = useState('');
-  const [newCategory, setNewCategory] = useState<RateCategory>('pathology');
+  const [newCategory, setNewCategory] = useState<RateCategory>('rooms');
   const [newRate, setNewRate] = useState('');
-  const [newTurnaround, setNewTurnaround] = useState('Same Day');
+  const [newTurnaround, setNewTurnaround] = useState('Per Day');
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
@@ -101,16 +111,28 @@ export function AdminDrawer({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onOpenChange]);
 
-  const baseUrl =
+  const currentPageUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
-      : 'https://example.com/';
+      : LIVE_VERCEL_URL;
 
-  const shareUrl = buildClientUrl(baseUrl, draft, {
-    clientPreview: clientPreviewFlag,
+  const normalizedBaseUrl = (() => {
+    const trimmed = baseUrlInput.trim();
+    if (!trimmed) return currentPageUrl;
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  })();
+
+  const encodedTariffs = encodeTariffDiff(DEFAULT_RATE_CARD, items);
+  const tariffChangeCount = countTariffChanges(DEFAULT_RATE_CARD, items);
+
+  const shareUrl = buildClientUrl(normalizedBaseUrl, draft, {
+    clientPreview: true,
     lang,
+    encodedTariffs,
   });
 
+  const adminBookmarkUrl = `${normalizedBaseUrl.split('?')[0]}?admin=true`;
   const waPitchUrl = buildWhatsAppSalesPitchUrl(draft, shareUrl);
 
   const handleApplyPreview = () => {
@@ -125,24 +147,31 @@ export function AdminDrawer({
     };
     onApplyConfig(cleaned);
     try {
-      const nextUrl = buildClientUrl(baseUrl, cleaned, { lang });
-      window.history.replaceState({}, '', nextUrl);
+      const editorParams = new URLSearchParams(
+        buildClientUrl(currentPageUrl, cleaned, { lang, encodedTariffs }).split('?')[1] || ''
+      );
+      editorParams.set('admin', 'true');
+      window.history.replaceState(
+        {},
+        '',
+        `${currentPageUrl.split('?')[0]}?${editorParams.toString()}`
+      );
     } catch {
       // Ignore history restriction in sandboxed iframes
     }
-    onShowToast('Preview updated with your clinic details');
+    onShowToast('Preview updated! Check Share & Close for your client link.');
   };
 
-  const handleCopyLink = async () => {
+  const copyText = async (value: string) => {
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(value);
       } else {
         throw new Error('Clipboard API unavailable');
       }
     } catch {
       const textarea = document.createElement('textarea');
-      textarea.value = shareUrl;
+      textarea.value = value;
       textarea.style.position = 'fixed';
       textarea.style.left = '-9999px';
       document.body.appendChild(textarea);
@@ -150,9 +179,20 @@ export function AdminDrawer({
       document.execCommand('copy');
       document.body.removeChild(textarea);
     }
+  };
+
+  const handleCopyLink = async () => {
+    await copyText(shareUrl);
     setCopied(true);
     onShowToast('Personalized client link copied!');
     window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyAdminLink = async () => {
+    await copyText(adminBookmarkUrl);
+    setCopiedAdmin(true);
+    onShowToast('Admin bookmark link (?admin=true) copied!');
+    window.setTimeout(() => setCopiedAdmin(false), 2000);
   };
 
   const resetRateForm = () => {
@@ -160,9 +200,9 @@ export function AdminDrawer({
     setNewNameEn('');
     setNewNameMr('');
     setNewNameHi('');
-    setNewCategory('pathology');
+    setNewCategory('rooms');
     setNewRate('');
-    setNewTurnaround('Same Day');
+    setNewTurnaround('Per Day');
     setFormError('');
   };
 
@@ -328,7 +368,7 @@ export function AdminDrawer({
                   type="text"
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                  placeholder="e.g. Shree Sai Clinic"
+                  placeholder="e.g. Shree Sai Multispeciality Hospital"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B5CD6]/25 focus:border-[#0B5CD6]"
                 />
               </div>
@@ -614,33 +654,104 @@ export function AdminDrawer({
 
           {tab === 'share' && (
             <div className="space-y-4">
-              {/* Toggle for client preview param */}
-              <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-[#F8FAFC] cursor-pointer">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <EyeOff className="w-4 h-4 text-[#0B5CD6] shrink-0" />
-                  <div className="leading-tight">
+              {/* Quick 3-step guide */}
+              <div className="p-3.5 rounded-xl border border-blue-100 bg-blue-50/60 space-y-1.5">
+                <div className="text-xs font-bold text-[#0F172A]">
+                  How to Send Unique Links to Each Hospital
+                </div>
+                <ol className="text-[11px] text-slate-700 space-y-1 list-decimal list-inside leading-relaxed">
+                  <li>
+                    Enter the hospital name, city &amp; phone in <strong>Brand Details</strong>.
+                  </li>
+                  <li>
+                    Edit any prices in <strong>Rate Card Editor</strong> (optional — auto-saved inside the link).
+                  </li>
+                  <li>
+                    Tap <strong>Copy</strong> or <strong>Send on WhatsApp</strong> below. Admin stays hidden for clients.
+                  </li>
+                </ol>
+              </div>
+
+              {/* Base Website URL selector */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="admin-base-url"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Base Website URL
+                </label>
+                <input
+                  id="admin-base-url"
+                  type="url"
+                  value={baseUrlInput}
+                  onChange={(e) => setBaseUrlInput(e.target.value)}
+                  placeholder={LIVE_VERCEL_URL}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-[#0F172A] font-mono focus:outline-none focus:ring-2 focus:ring-[#0B5CD6]/25 focus:border-[#0B5CD6]"
+                />
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setBaseUrlInput(LIVE_VERCEL_URL)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      normalizedBaseUrl === LIVE_VERCEL_URL
+                        ? 'bg-[#0B5CD6] text-white border-[#0B5CD6]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#0B5CD6]'
+                    }`}
+                  >
+                    Live Vercel URL
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBaseUrlInput(currentPageUrl)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      normalizedBaseUrl === currentPageUrl
+                        ? 'bg-[#0B5CD6] text-white border-[#0B5CD6]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-[#0B5CD6]'
+                    }`}
+                  >
+                    This Page
+                  </button>
+                </div>
+              </div>
+
+              {/* Client View Protection & Tariff Sync Status */}
+              <div className="space-y-2">
+                <div className="flex items-start gap-2.5 p-3 rounded-xl border border-emerald-200 bg-emerald-50/70">
+                  <EyeOff className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
+                  <div className="leading-snug">
                     <div className="text-xs font-semibold text-[#0F172A]">
-                      Hide Admin Button for Client View
+                      Admin Button Hidden Automatically
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
-                      Adds <code>?preview=client</code> to the shared link
+                    <div className="text-[11px] text-slate-600 mt-0.5">
+                      Clients cannot see or open this editor. Bookmark <code>?admin=true</code> for yourself.
                     </div>
                   </div>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={clientPreviewFlag}
-                  onChange={(e) => setClientPreviewFlag(e.target.checked)}
-                  className="w-4 h-4 accent-[#0B5CD6] rounded cursor-pointer"
-                />
-              </label>
+
+                <div
+                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-[11px] font-semibold ${
+                    tariffChangeCount > 0
+                      ? 'border-blue-200 bg-blue-50 text-[#0B5CD6]'
+                      : 'border-slate-200 bg-[#F8FAFC] text-slate-600'
+                  }`}
+                >
+                  <span>
+                    {tariffChangeCount > 0
+                      ? `${tariffChangeCount} custom tariff edit${tariffChangeCount === 1 ? '' : 's'} packed into this link`
+                      : 'Using standard hospital tariff card'}
+                  </span>
+                </div>
+              </div>
 
               {/* Link Preview */}
               <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
                 <div className="text-[11px] font-semibold text-slate-500">
                   Personalized Client Link
                 </div>
-                <p className="text-xs text-[#0B5CD6] font-mono break-all leading-relaxed">
+                <p
+                  data-testid="share-url-preview"
+                  className="text-xs text-[#0B5CD6] font-mono break-all leading-relaxed max-h-28 overflow-y-auto"
+                >
                   {shareUrl}
                 </p>
               </div>
@@ -675,7 +786,16 @@ export function AdminDrawer({
                 </a>
               </div>
 
-              <div className="pt-3 border-t border-slate-200">
+              <div className="pt-3 border-t border-slate-200 space-y-2">
+                <button
+                  type="button"
+                  onClick={handleCopyAdminLink}
+                  className="w-full py-2 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:text-[#0B5CD6] hover:border-[#0B5CD6] transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+                >
+                  {copiedAdmin ? <Check className="w-3.5 h-3.5 text-[#16A34A]" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedAdmin ? 'Admin Link Copied!' : 'Copy Your Secret Admin Link (?admin=true)'}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -683,7 +803,7 @@ export function AdminDrawer({
                     onOpenChange(false);
                     onShowToast('Admin button hidden. Open ?admin=true to restore.');
                   }}
-                  className="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:text-[#0F172A] hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="w-full py-2 px-3 rounded-lg text-[11px] font-medium text-slate-500 hover:text-[#0F172A] hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Hide Admin Button on This Screen Now
                 </button>

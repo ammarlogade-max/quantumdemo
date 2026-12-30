@@ -8,13 +8,13 @@ import {
 } from '../types/clinic';
 
 export const DEFAULT_CLINIC_CONFIG: ClinicConfig = {
-  name: 'Shree Sai Diagnostics & Clinic',
-  type: 'clinic',
+  name: 'Shree Sai Multispeciality Hospital',
+  type: 'hospital',
   city: 'Kothrud, Pune',
-  address: 'Shop 4 & 5, Ground Floor, Near Karve Statue, Kothrud, Pune 411038',
+  address: 'Survey No. 48, Karve Road, Near Dashbhuja Temple, Kothrud, Pune 411038',
   phone: '9876543210',
-  doctorName: 'Dr. Ravi Sharma',
-  doctorQualification: 'MBBS, MD (Internal Medicine)',
+  doctorName: 'Dr. Rajesh Deshmukh',
+  doctorQualification: 'MBBS, MS (General Surgery), FMAS',
   doctorExperience: '18+ Years',
 };
 
@@ -22,6 +22,11 @@ export const ESTABLISHMENT_MEDIA: Record<
   EstablishmentType,
   { hero: string; secondary: string; heroAlt: string }
 > = {
+  hospital: {
+    hero: '/src/assets/images/hospital_ward_nurses_1798616821310.jpg',
+    secondary: '/src/assets/images/hospital_icu_care_1798653322383.jpg',
+    heroAlt: 'Doctors and nursing staff walking through a modern Indian hospital ICU and ward wing',
+  },
   clinic: {
     hero: '/src/assets/images/clinic_exam_action_1798616820717.jpg',
     secondary: '/src/assets/images/doctor_family_care_1798616822435.jpg',
@@ -32,31 +37,26 @@ export const ESTABLISHMENT_MEDIA: Record<
     secondary: '/src/assets/images/ecg_imaging_suite_1798616821188.jpg',
     heroAlt: 'Lab technician loading blood sample tubes into an automated pathology analyzer',
   },
-  hospital: {
-    hero: '/src/assets/images/hospital_ward_nurses_1798616821310.jpg',
-    secondary: '/src/assets/images/ecg_imaging_suite_1798616821188.jpg',
-    heroAlt: 'Doctors and nurse reviewing patient charts in a modern Indian hospital corridor',
-  },
 };
 
 export const GALLERY_MEDIA = {
-  clinicExam: '/src/assets/images/clinic_exam_action_1798616820717.jpg',
-  hospitalWard: '/src/assets/images/hospital_ward_nurses_1798616821310.jpg',
-  labAction: '/src/assets/images/pathology_lab_action_1798616820899.jpg',
+  icuCare: '/src/assets/images/hospital_icu_care_1798653322383.jpg',
+  modularOt: '/src/assets/images/hospital_modular_ot_1798653322311.jpg',
+  privateRoom: '/src/assets/images/hospital_private_room_1798653322949.jpg',
   ecgSuite: '/src/assets/images/ecg_imaging_suite_1798616821188.jpg',
+  hospitalWard: '/src/assets/images/hospital_ward_nurses_1798616821310.jpg',
   familyCare: '/src/assets/images/doctor_family_care_1798616822435.jpg',
-  homeSample: '/src/assets/images/home_sample_clean_1798618558046.jpg',
   doctorMale: '/src/assets/images/doctor_male_1798615687881.jpg',
   doctorFemale: '/src/assets/images/doctor_female_1798615688198.jpg',
 };
 
 export interface LiveClinicStatus {
   isOpen: boolean;
-  labelKey: 'openMorning' | 'openEvening' | 'openLabOnly' | 'afterHours';
+  labelKey: 'openMorning' | 'openEvening' | 'openEmergencyOnly' | 'openEmergencyNight';
 }
 
 /**
- * Computes real-time clinic OPD/Lab status from IST (UTC+5:30).
+ * Computes live Hospital OPD / 24x7 Emergency status from IST (UTC+5:30).
  */
 export function getLiveClinicStatus(date: Date = new Date()): LiveClinicStatus {
   const istOffsetMinutes = 5 * 60 + 30;
@@ -64,27 +64,24 @@ export function getLiveClinicStatus(date: Date = new Date()): LiveClinicStatus {
   const totalIst = ((utcMinutes + istOffsetMinutes) % 1440 + 1440) % 1440;
   const istDay = new Date(date.getTime() + istOffsetMinutes * 60_000).getUTCDay();
 
-  // Sunday: morning lab collection only (08:00 - 11:30)
+  // Sunday: 24x7 emergency always open
   if (istDay === 0) {
-    if (totalIst >= 8 * 60 && totalIst < 11 * 60 + 30) {
-      return { isOpen: true, labelKey: 'openLabOnly' };
-    }
-    return { isOpen: false, labelKey: 'afterHours' };
+    return { isOpen: true, labelKey: 'openEmergencyOnly' };
   }
 
-  // Morning OPD: 09:00 - 13:30
+  // Morning Specialist OPD: 09:00 - 13:30
   if (totalIst >= 9 * 60 && totalIst < 13 * 60 + 30) {
     return { isOpen: true, labelKey: 'openMorning' };
   }
-  // Evening OPD: 17:00 - 21:30
-  if (totalIst >= 17 * 60 && totalIst < 21 * 60 + 30) {
+  // Evening Specialist OPD: 17:00 - 21:00
+  if (totalIst >= 17 * 60 && totalIst < 21 * 60) {
     return { isOpen: true, labelKey: 'openEvening' };
   }
-  // Lab open window: 07:30 - 20:30
-  if (totalIst >= 7 * 60 + 30 && totalIst < 20 * 60 + 30) {
-    return { isOpen: true, labelKey: 'openLabOnly' };
+  // Afternoon IPD/Diagnostics/Emergency: 07:00 - 21:30
+  if (totalIst >= 7 * 60 && totalIst < 21 * 60 + 30) {
+    return { isOpen: true, labelKey: 'openEmergencyOnly' };
   }
-  return { isOpen: false, labelKey: 'afterHours' };
+  return { isOpen: true, labelKey: 'openEmergencyNight' };
 }
 
 export function calculateShortlistTotal(
@@ -103,16 +100,17 @@ export function buildWhatsAppShortlistUrl(
 ): string {
   const phone = sanitizePhone(config.phone);
   const lines = selectedItems.map(
-    (item, idx) => `${idx + 1}. ${item.name.en} — ${formatINR(item.rate)}`
+    (item, idx) =>
+      `${idx + 1}. ${item.name.en} — ${formatINR(item.rate)}${item.isPerDay ? '/day' : ''}`
   );
   const total = selectedItems.reduce((sum, it) => sum + it.rate, 0);
   const message = [
-    `Hello ${config.name} (${config.city}), I would like to book the following services from your online rate card:`,
+    `Hello ${config.name} (${config.city}), I would like a tariff estimate / booking for:`,
     '',
     ...lines,
     '',
-    `Estimated Total: ${formatINR(total)}`,
-    'Please confirm available appointment / home collection slots.',
+    `Estimated Base Total: ${formatINR(total)}`,
+    'Please confirm room/OPD availability and cashless TPA eligibility.',
   ].join('\n');
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
@@ -128,13 +126,13 @@ export function buildWhatsAppQuickBookUrl(
 ): string {
   const phone = sanitizePhone(config.phone);
   const message = [
-    `Hello ${config.name} (${config.city}), New Appointment Request:`,
+    `Hello ${config.name} (${config.city}), New Hospital Appointment Request:`,
     `• Patient: ${payload.patientName.trim()}`,
     `• Contact: +91 ${sanitizePhone(payload.patientPhone)}`,
-    `• Service: ${payload.service}`,
+    `• Department / Service: ${payload.service}`,
     `• Preferred Slot: ${payload.slot}`,
     '',
-    'Please confirm my booking.',
+    'Please confirm my OPD token / admission inquiry.',
   ].join('\n');
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
@@ -146,26 +144,32 @@ export function buildWhatsAppReportUrl(
   const phone = sanitizePhone(config.phone);
   const cleanId = (patientId || '').trim();
   const message = cleanId
-    ? `Hello ${config.name} (${config.city}), please share my digital PDF test report for Patient ID: ${cleanId}.`
-    : `Hello ${config.name} (${config.city}), I would like to request my digital PDF test report on WhatsApp.`;
+    ? `Hello ${config.name} (${config.city}), please share my digital PDF lab report / discharge summary for UHID / Patient ID: ${cleanId}.`
+    : `Hello ${config.name} (${config.city}), I would like to request my digital PDF report or discharge summary on WhatsApp.`;
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildWhatsAppHomeCollectionUrl(
+export function buildWhatsAppAdmissionUrl(
   config: ClinicConfig,
-  slot?: string
+  roomType?: string
 ): string {
   const phone = sanitizePhone(config.phone);
-  const cleanSlot = (slot || '').trim();
-  const message = cleanSlot
-    ? `Hello ${config.name} (${config.city}), I would like to book Home Blood Sample Collection for the ${cleanSlot} slot. Please confirm availability and charges.`
-    : `Hello ${config.name} (${config.city}), I would like to book Home Blood Sample Collection. Please share available morning slots and charges.`;
+  const cleanRoom = (roomType || '').trim();
+  const message = cleanRoom
+    ? `Hello ${config.name} (${config.city}), I would like to inquire about bed availability, estimated charges, and cashless TPA pre-authorization for: ${cleanRoom}.`
+    : `Hello ${config.name} (${config.city}), I would like to inquire about inpatient admission, room availability, and cashless insurance (TPA) process.`;
+  return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
+}
+
+export function buildWhatsAppEmergencyUrl(config: ClinicConfig): string {
+  const phone = sanitizePhone(config.phone);
+  const message = `URGENT — Hello ${config.name} (${config.city}), I need immediate Emergency / Ambulance assistance. Please call me back urgently.`;
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildWhatsAppPrescriptionUrl(config: ClinicConfig): string {
   const phone = sanitizePhone(config.phone);
-  const message = `Hello ${config.name} (${config.city}), I have a doctor's prescription photo to share. Please check the tests and send me the transparent rate card quote.`;
+  const message = `Hello ${config.name} (${config.city}), I have an admission note / doctor's advice to share. Please confirm the estimated hospital package and cashless TPA eligibility.`;
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -187,16 +191,286 @@ export function normalizeEstablishmentType(raw: string | null | undefined): Esta
   if (value === 'lab' || value === 'pathology' || value === 'pathlab' || value === 'diagnostics') {
     return 'lab';
   }
-  if (value === 'hospital' || value === 'multispecialty' || value === 'nursinghome') {
-    return 'hospital';
+  if (value === 'clinic' || value === 'opd' || value === 'polyclinic') {
+    return 'clinic';
   }
-  return 'clinic';
+  return 'hospital';
+}
+
+export interface TariffDiffUpdate {
+  /** Item id */
+  0: string;
+  /** Updated rate in INR */
+  1: number;
+  /** Optional updated English name */
+  2?: string;
+  /** Optional updated Marathi name */
+  3?: string;
+  /** Optional updated Hindi name */
+  4?: string;
+  /** Optional updated category */
+  5?: RateCategory;
+  /** Optional updated turnaround label */
+  6?: string;
+}
+
+export interface TariffDiffAddition {
+  i: string;
+  c: RateCategory;
+  r: number;
+  en: string;
+  mr?: string;
+  hi?: string;
+  t?: string;
+  de?: string;
+}
+
+export interface TariffDiff {
+  u?: TariffDiffUpdate[];
+  d?: string[];
+  a?: TariffDiffAddition[];
+}
+
+const VALID_RATE_CATEGORIES = new Set<RateCategory>([
+  'rooms',
+  'consult',
+  'procedures',
+  'diagnostics',
+]);
+
+function bytesToBase64(bytes: Uint8Array): string {
+  if (typeof btoa === 'function') {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+  return Buffer.from(bytes).toString('base64');
+}
+
+function base64ToBytes(base64: string): Uint8Array {
+  if (typeof atob === 'function') {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+  return new Uint8Array(Buffer.from(base64, 'base64'));
+}
+
+function toUrlSafeBase64(input: string): string {
+  const bytes = new TextEncoder().encode(input);
+  return bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromUrlSafeBase64(encoded: string): string {
+  let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4 !== 0) {
+    b64 += '=';
+  }
+  const bytes = base64ToBytes(b64);
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * Computes a compact diff between default and current tariff items so custom
+ * prices, edits, deletions, and new Marathi/Hindi/English items can travel inside
+ * a shareable client URL without a backend database.
+ */
+export function buildTariffDiff(
+  defaultItems: RateItem[],
+  currentItems: RateItem[]
+): TariffDiff {
+  const defaultMap = new Map(defaultItems.map((item) => [item.id, item]));
+  const currentMap = new Map(currentItems.map((item) => [item.id, item]));
+
+  const updates: TariffDiffUpdate[] = [];
+  const additions: TariffDiffAddition[] = [];
+  const deletions: string[] = [];
+
+  for (const def of defaultItems) {
+    if (!currentMap.has(def.id)) {
+      deletions.push(def.id);
+    }
+  }
+
+  for (const item of currentItems) {
+    const def = defaultMap.get(item.id);
+    if (!def) {
+      const add: TariffDiffAddition = {
+        i: item.id,
+        c: item.category,
+        r: Math.max(0, Math.round(item.rate)),
+        en: item.name.en,
+      };
+      if (item.name.mr && item.name.mr !== item.name.en) add.mr = item.name.mr;
+      if (item.name.hi && item.name.hi !== item.name.en) add.hi = item.name.hi;
+      if (item.turnaround.en && item.turnaround.en !== 'Same Day') add.t = item.turnaround.en;
+      if (
+        item.description.en &&
+        item.description.en !== 'Standardized tariff published at hospital reception.'
+      ) {
+        add.de = item.description.en;
+      }
+      additions.push(add);
+      continue;
+    }
+
+    const rateChanged = Math.round(item.rate) !== Math.round(def.rate);
+    const enChanged = item.name.en !== def.name.en;
+    const mrChanged = item.name.mr !== def.name.mr;
+    const hiChanged = item.name.hi !== def.name.hi;
+    const catChanged = item.category !== def.category;
+    const turnChanged = item.turnaround.en !== def.turnaround.en;
+
+    if (rateChanged || enChanged || mrChanged || hiChanged || catChanged || turnChanged) {
+      const entry: TariffDiffUpdate = [item.id, Math.max(0, Math.round(item.rate))];
+      if (enChanged || mrChanged || hiChanged || catChanged || turnChanged) {
+        entry[2] = enChanged ? item.name.en : undefined;
+        entry[3] = mrChanged ? item.name.mr : undefined;
+        entry[4] = hiChanged ? item.name.hi : undefined;
+        entry[5] = catChanged ? item.category : undefined;
+        entry[6] = turnChanged ? item.turnaround.en : undefined;
+      }
+      updates.push(entry);
+    }
+  }
+
+  const diff: TariffDiff = {};
+  if (updates.length > 0) diff.u = updates;
+  if (deletions.length > 0) diff.d = deletions;
+  if (additions.length > 0) diff.a = additions;
+  return diff;
+}
+
+export function countTariffChanges(
+  defaultItems: RateItem[],
+  currentItems: RateItem[]
+): number {
+  const diff = buildTariffDiff(defaultItems, currentItems);
+  return (diff.u?.length ?? 0) + (diff.d?.length ?? 0) + (diff.a?.length ?? 0);
+}
+
+export function encodeTariffDiff(
+  defaultItems: RateItem[],
+  currentItems: RateItem[]
+): string {
+  const diff = buildTariffDiff(defaultItems, currentItems);
+  if (!diff.u && !diff.d && !diff.a) return '';
+  try {
+    return toUrlSafeBase64(JSON.stringify(diff));
+  } catch {
+    return '';
+  }
+}
+
+export function decodeTariffDiff(encoded: string | null | undefined): TariffDiff | null {
+  const trimmed = (encoded || '').trim();
+  if (!trimmed) return null;
+  try {
+    const raw = JSON.parse(fromUrlSafeBase64(trimmed)) as unknown;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const obj = raw as Record<string, unknown>;
+    const diff: TariffDiff = {};
+
+    if (Array.isArray(obj.u)) {
+      diff.u = obj.u.filter(
+        (entry): entry is TariffDiffUpdate =>
+          Array.isArray(entry) &&
+          typeof entry[0] === 'string' &&
+          typeof entry[1] === 'number' &&
+          Number.isFinite(entry[1]) &&
+          entry[1] >= 0
+      );
+    }
+    if (Array.isArray(obj.d)) {
+      diff.d = obj.d.filter((id): id is string => typeof id === 'string');
+    }
+    if (Array.isArray(obj.a)) {
+      diff.a = obj.a.filter(
+        (item): item is TariffDiffAddition =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as TariffDiffAddition).i === 'string' &&
+          typeof (item as TariffDiffAddition).en === 'string' &&
+          (item as TariffDiffAddition).en.trim().length > 0 &&
+          typeof (item as TariffDiffAddition).r === 'number' &&
+          Number.isFinite((item as TariffDiffAddition).r) &&
+          (item as TariffDiffAddition).r >= 0 &&
+          VALID_RATE_CATEGORIES.has((item as TariffDiffAddition).c)
+      );
+    }
+
+    if (!diff.u?.length && !diff.d?.length && !diff.a?.length) return null;
+    return diff;
+  } catch {
+    return null;
+  }
+}
+
+export function applyTariffDiff(
+  defaultItems: RateItem[],
+  diff: TariffDiff | null
+): RateItem[] {
+  if (!diff) return defaultItems;
+  const deletedSet = new Set(diff.d ?? []);
+  const updateMap = new Map((diff.u ?? []).map((entry) => [entry[0], entry]));
+
+  const updatedDefaults = defaultItems
+    .filter((item) => !deletedSet.has(item.id))
+    .map((item) => {
+      const upd = updateMap.get(item.id);
+      if (!upd) return item;
+      const nextCat =
+        upd[5] && VALID_RATE_CATEGORIES.has(upd[5]) ? upd[5] : item.category;
+      const nextTurnEn = typeof upd[6] === 'string' && upd[6].trim() ? upd[6].trim() : null;
+      return {
+        ...item,
+        rate: Math.max(0, Math.round(upd[1])),
+        category: nextCat,
+        name: {
+          en: typeof upd[2] === 'string' && upd[2].trim() ? upd[2] : item.name.en,
+          mr: typeof upd[3] === 'string' && upd[3].trim() ? upd[3] : item.name.mr,
+          hi: typeof upd[4] === 'string' && upd[4].trim() ? upd[4] : item.name.hi,
+        },
+        turnaround: nextTurnEn
+          ? {
+              en: nextTurnEn,
+              mr: nextTurnEn === 'Same Day' ? 'त्याच दिवशी' : nextTurnEn,
+              hi: nextTurnEn === 'Same Day' ? 'उसी दिन' : nextTurnEn,
+            }
+          : item.turnaround,
+      };
+    });
+
+  const addedItems: RateItem[] = [];
+  for (const add of diff.a ?? []) {
+    const normalized = normalizeRateItemInput({
+      id: add.i,
+      category: add.c,
+      rate: add.r,
+      nameEn: add.en,
+      nameMr: add.mr,
+      nameHi: add.hi,
+      turnaroundEn: add.t,
+      descEn: add.de,
+    });
+    if (normalized) {
+      addedItems.push(normalized);
+    }
+  }
+
+  return [...addedItems, ...updatedDefaults];
 }
 
 export function parseClinicParams(search: string): {
   config: ClinicConfig;
   flags: URLBootFlags;
   initialLang?: Language;
+  encodedTariffs?: string;
 } {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const name = params.get('name')?.trim();
@@ -207,8 +481,11 @@ export function parseClinicParams(search: string): {
   const doc = params.get('doc')?.trim();
   const qual = params.get('qual')?.trim();
   const langRaw = params.get('lang')?.trim().toLowerCase();
+  const encodedTariffs = params.get('tariffs')?.trim() || undefined;
 
-  const hasCustomParams = Boolean(name || city || address || phoneRaw || typeRaw || doc || qual);
+  const hasCustomParams = Boolean(
+    name || city || address || phoneRaw || typeRaw || doc || qual || encodedTariffs
+  );
 
   const config: ClinicConfig = {
     name: name || DEFAULT_CLINIC_CONFIG.name,
@@ -223,10 +500,14 @@ export function parseClinicParams(search: string): {
 
   const previewParam = params.get('preview')?.trim().toLowerCase();
   const adminParam = params.get('admin')?.trim().toLowerCase();
+  const isClientPreview = previewParam === 'client' || previewParam === '1';
+  const isAdminMode = (adminParam === 'true' || adminParam === '1') && !isClientPreview;
 
+  // Admin button is hidden by default on the bare domain and every client link.
+  // Only visiting /?admin=true reveals and opens the editor drawer.
   const flags: URLBootFlags = {
-    openAdmin: adminParam === 'true' || adminParam === '1',
-    hideAdmin: previewParam === 'client' || previewParam === '1',
+    openAdmin: isAdminMode,
+    hideAdmin: !isAdminMode,
     hasCustomParams,
   };
 
@@ -235,13 +516,13 @@ export function parseClinicParams(search: string): {
     initialLang = langRaw;
   }
 
-  return { config, flags, initialLang };
+  return { config, flags, initialLang, encodedTariffs };
 }
 
 export function buildClientUrl(
   baseUrl: string,
   config: ClinicConfig,
-  options?: { clientPreview?: boolean; lang?: Language }
+  options?: { clientPreview?: boolean; lang?: Language; encodedTariffs?: string }
 ): string {
   const cleanBase = baseUrl.split('?')[0];
   const params = new URLSearchParams();
@@ -252,7 +533,10 @@ export function buildClientUrl(
   if (config.doctorName.trim()) {
     params.set('doc', config.doctorName.trim());
   }
-  if (config.doctorQualification.trim() && config.doctorQualification !== DEFAULT_CLINIC_CONFIG.doctorQualification) {
+  if (
+    config.doctorQualification.trim() &&
+    config.doctorQualification !== DEFAULT_CLINIC_CONFIG.doctorQualification
+  ) {
     params.set('qual', config.doctorQualification.trim());
   }
   if (config.address.trim() && config.address !== DEFAULT_CLINIC_CONFIG.address) {
@@ -260,6 +544,9 @@ export function buildClientUrl(
   }
   if (options?.lang && options.lang !== 'en') {
     params.set('lang', options.lang);
+  }
+  if (options?.encodedTariffs && options.encodedTariffs.trim()) {
+    params.set('tariffs', options.encodedTariffs.trim());
   }
   if (options?.clientPreview) {
     params.set('preview', 'client');
@@ -305,10 +592,10 @@ export function buildWhatsAppBookingUrl(
 ): string {
   const phone = sanitizePhone(config.phone);
   const message = serviceName
-    ? `Hello ${config.name} (${config.city}), I would like to book: ${serviceName}${
+    ? `Hello ${config.name} (${config.city}), I would like to book / inquire about: ${serviceName}${
         price !== undefined ? ` (${formatINR(price)})` : ''
-      }. Please share available timings.`
-    : `Hello ${config.name} (${config.city}), I would like to book an appointment / lab test. Please share available timings.`;
+      }. Please share available slots and details.`
+    : `Hello ${config.name} (${config.city}), I would like to book a Specialist OPD appointment / check room availability. Please share timings.`;
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -318,9 +605,9 @@ export function buildWhatsAppSalesPitchUrl(
 ): string {
   const phone = sanitizePhone(config.phone);
   const message = [
-    `नमस्कार! *Quantum Digital Solutions* तर्फे *${config.name} (${config.city})* साठी खास 3-Language (मराठी | हिन्दी | English) Website चा FREE Live Demo तयार केला आहे.`,
+    `नमस्कार! *Quantum Digital Solutions* तर्फे *${config.name} (${config.city})* साठी खास 3-Language (मराठी | हिन्दी | English) *Hospital Website & Tariff Card* चा FREE Live Demo तयार केला आहे.`,
     '',
-    `महाराष्ट्र क्लिनिकल एस्टॅब्लिशमेंट विधेयक (२०२६) नुसार तुमचे दरपत्रक ऑनलाइन पाहण्यासाठी येथे क्लिक करा:`,
+    `महाराष्ट्र क्लिनिकल एस्टॅब्लिशमेंट विधेयक (२०२६) नुसार तुमचे रूम, ICU, OPD व ऑपरेशन दरपत्रक ऑनलाइन पाहण्यासाठी येथे क्लिक करा:`,
     shareUrl,
     '',
     `फक्त ₹4,999 एकदाच • ₹0 Advance (आधी डेमो पहा, आवडल्यासच घ्या). कसा वाटला ते नक्की कळवा!`,
@@ -352,7 +639,7 @@ export function normalizeRateItemInput(input: {
   const turnaroundEn = (input.turnaroundEn || 'Same Day').trim() || 'Same Day';
   const nameMr = (input.nameMr || '').trim() || cleanName;
   const nameHi = (input.nameHi || '').trim() || cleanName;
-  const descEn = (input.descEn || '').trim() || 'Transparent standardized charge at reception.';
+  const descEn = (input.descEn || '').trim() || 'Standardized tariff published at hospital reception.';
 
   return {
     id: input.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,

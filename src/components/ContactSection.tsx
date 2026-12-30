@@ -1,4 +1,4 @@
-import { Clock, ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Clock, ExternalLink, MapPin, MessageCircle, PhoneCall } from 'lucide-react';
 import { ClinicConfig } from '../types/clinic';
 import { TranslationDict } from '../data/translations';
 import { buildMapsSearchUrl, buildWhatsAppBookingUrl } from '../utils/clinicUtils';
@@ -37,7 +37,7 @@ export function ContactSection({ config, t }: ContactSectionProps) {
         </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Details Card */}
+          {/* Left Hospital Contact, Emergency & Visiting Hours Card */}
           <Reveal className="lg:col-span-6">
             <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 h-full flex flex-col justify-between gap-8 shadow-[0_14px_34px_-24px_rgba(15,23,42,0.14)]">
               <div className="space-y-6">
@@ -64,14 +64,14 @@ export function ContactSection({ config, t }: ContactSectionProps) {
                   </div>
 
                   <div className="flex items-start gap-3.5">
-                    <span className="w-9 h-9 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center shrink-0">
-                      <Phone className="w-4 h-4" strokeWidth={2} />
+                    <span className="w-9 h-9 rounded-lg bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
+                      <PhoneCall className="w-4 h-4" strokeWidth={2} />
                     </span>
                     <div>
-                      <div className="text-xs font-semibold text-[#64748B]">{t.phoneLabel}</div>
+                      <div className="text-xs font-semibold text-[#DC2626]">{t.emergencyLabel}</div>
                       <a
                         href={`tel:+91${config.phone}`}
-                        className="inline-block font-display text-lg font-bold text-[#0F172A] hover:text-[#0B5CD6] tabular-nums mt-0.5 transition-colors"
+                        className="inline-block font-display text-lg font-bold text-[#0F172A] hover:text-[#DC2626] tabular-nums mt-0.5 transition-colors"
                       >
                         +91 {config.phone}
                       </a>
@@ -85,6 +85,12 @@ export function ContactSection({ config, t }: ContactSectionProps) {
                     <div className="flex-1 space-y-2">
                       <div className="text-xs font-semibold text-[#64748B]">{t.timingsTitle}</div>
                       <div className="flex justify-between gap-3 text-xs sm:text-sm">
+                        <span className="text-[#475569]">{t.emergencyHours}</span>
+                        <span className="font-bold text-[#DC2626] tabular-nums">
+                          24×7 Open
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-3 text-xs sm:text-sm">
                         <span className="text-[#475569]">{t.morningOpd}</span>
                         <span className="font-semibold text-[#0F172A] tabular-nums">
                           09:00 AM – 01:30 PM
@@ -93,13 +99,13 @@ export function ContactSection({ config, t }: ContactSectionProps) {
                       <div className="flex justify-between gap-3 text-xs sm:text-sm">
                         <span className="text-[#475569]">{t.eveningOpd}</span>
                         <span className="font-semibold text-[#0F172A] tabular-nums">
-                          05:00 PM – 09:30 PM
+                          05:00 PM – 09:00 PM
                         </span>
                       </div>
                       <div className="flex justify-between gap-3 text-xs sm:text-sm">
-                        <span className="text-[#475569]">{t.labHours}</span>
+                        <span className="text-[#475569]">{t.visitingHours}</span>
                         <span className="font-semibold text-[#0F172A] tabular-nums">
-                          07:30 AM – 08:30 PM
+                          11 AM–1 PM · 5–7 PM
                         </span>
                       </div>
                       <p className="text-xs text-[#64748B] pt-1">{t.sundayNote}</p>
@@ -110,20 +116,20 @@ export function ContactSection({ config, t }: ContactSectionProps) {
 
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-4 border-t border-[#E2E8F0]">
                 <a
+                  href={`tel:+91${config.phone}`}
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl transition-colors"
+                >
+                  <PhoneCall className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                  <span>{t.callNowBtn}</span>
+                </a>
+                <a
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold px-4 sm:px-5 py-2.5 min-h-[44px] rounded-xl transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                   <span>{t.chatWaBtn}</span>
-                </a>
-                <a
-                  href={`tel:+91${config.phone}`}
-                  className="inline-flex items-center justify-center gap-2 bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-sm font-semibold px-4 sm:px-5 py-2.5 min-h-[44px] rounded-xl transition-colors"
-                >
-                  <Phone className="w-4 h-4 shrink-0" strokeWidth={2.2} />
-                  <span>{t.callNowBtn}</span>
                 </a>
                 <a
                   href={mapHref}

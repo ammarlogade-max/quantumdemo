@@ -24,31 +24,31 @@ const COUNSELING_COPY: Record<
   }
 > = {
   en: {
-    kicker: 'Clear Counseling',
-    title: 'Every Report Explained in Plain Language',
-    body: "Numbers on a page shouldn't feel confusing. Our physicians walk you and your family through key findings in Marathi, Hindi, or English—either in person or over WhatsApp.",
-    point1: 'Verified Lab Reports',
-    point2: 'Family-Friendly Guidance',
-    cta: 'Ask Our Doctor on WhatsApp',
-    imgAlt: 'Doctor explaining test results clearly to a family',
+    kicker: 'Transparent Billing & Counseling',
+    title: 'Clear Estimates & Discharge Summaries in Plain Language',
+    body: "Hospital stays shouldn't come with confusing bills or sudden surprises. Our doctors and billing coordinators walk your family through treatment plans, TPA approvals, and discharge guidance in Marathi, Hindi, or English.",
+    point1: 'Written Pre-Admission Estimate',
+    point2: 'Daily Billing Updates',
+    cta: 'Speak With Care Coordinator',
+    imgAlt: 'Doctor explaining treatment plan clearly to a patient family',
   },
   mr: {
-    kicker: 'स्पष्ट मार्गदर्शन',
-    title: 'प्रत्येक रिपोर्ट सोप्या भाषेत समजावून सांगतो',
-    body: 'तपासणीचे आकडे समजणे कठीण वाटू नये. आमचे डॉक्टर्स तुम्हाला व कुटुंबीयांना रिपोर्टचा अर्थ मराठी, हिंदी किंवा इंग्रजीत प्रत्यक्ष किंवा व्हॉट्सॲपवरून स्पष्टपणे सांगतात.',
-    point1: 'प्रमाणित लॅब रिपोर्ट्स',
-    point2: 'कुटुंबासाठी सोपे मार्गदर्शन',
-    cta: 'व्हॉट्सॲपवर डॉक्टरांशी बोला',
-    imgAlt: 'कुटुंबाला तपासणी रिपोर्ट समजावून सांगणाऱ्या डॉक्टर',
+    kicker: 'पारदर्शक बिलिंग व समुपदेशन',
+    title: 'अंदाजे खर्च आणि डिस्चार्ज माहिती सोप्या भाषेत',
+    body: 'रुग्णालयातील उपचारादरम्यान कोणताही गोंधळ किंवा अचानक खर्च नसावा. आमचे डॉक्टर्स व बिलिंग समन्वयक तुम्हाला मराठी, हिंदी किंवा इंग्रजीत उपचार, टीपीए मंजुरी व डिस्चार्ज मार्गदर्शन स्पष्टपणे देतात.',
+    point1: 'ॲडमिशनपूर्वी लेखी अंदाज',
+    point2: 'दररोजच्या बिलाचा तपशील',
+    cta: 'केअर समन्वयकांशी बोला',
+    imgAlt: 'कुटुंबाला उपचार माहिती समजावून सांगणाऱ्या डॉक्टर',
   },
   hi: {
-    kicker: 'स्पष्ट मार्गदर्शन',
-    title: 'हर रिपोर्ट आसान भाषा में समझाई जाती है',
-    body: 'रिपोर्ट के आंकड़े उलझाने वाले नहीं होने चाहिए। हमारे डॉक्टर आपको और आपके परिवार को मराठी, हिंदी या अंग्रेज़ी में हर ज़रूरी निष्कर्ष साफ़-साफ़ समझाते हैं।',
-    point1: 'सत्यापित लैब रिपोर्ट्स',
-    point2: 'परिवार के लिए सरल सलाह',
-    cta: 'व्हाट्सएप पर डॉक्टर से पूछें',
-    imgAlt: 'परिवार को जांच रिपोर्ट समझाती डॉक्टर',
+    kicker: 'पारदर्शी बिलिंग व परामर्श',
+    title: 'अनुमानित खर्च और डिस्चार्ज जानकारी आसान भाषा में',
+    body: 'अस्पताल में भर्ती के दौरान किसी भी भ्रम या अचानक शुल्क की चिंता नहीं। हमारे डॉक्टर और बिलिंग समन्वयक आपको मराठी, हिंदी या अंग्रेजी में उपचार, टीपीए स्वीकृति व डिस्चार्ज सलाह सरल भाषा में समझाते हैं।',
+    point1: 'भर्ती से पहले लिखित अनुमान',
+    point2: 'दैनिक बिलिंग अपडेट',
+    cta: 'केयर समन्वयक से बात करें',
+    imgAlt: 'परिवार को उपचार योजना समझाती डॉक्टर',
   },
 };
 
@@ -56,22 +56,22 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
   const counseling = COUNSELING_COPY[lang];
   const galleryCards = [
     {
-      src: GALLERY_MEDIA.labAction,
+      src: GALLERY_MEDIA.icuCare,
       spanClass: 'lg:col-span-7',
       aspectClass: 'aspect-[16/10]',
-      ...t.galleryItems.labAction,
+      ...t.galleryItems.icuCare,
     },
     {
-      src: GALLERY_MEDIA.clinicExam,
+      src: GALLERY_MEDIA.modularOt,
       spanClass: 'lg:col-span-5',
       aspectClass: 'aspect-[16/10] lg:aspect-auto lg:h-full',
-      ...t.galleryItems.clinicExam,
+      ...t.galleryItems.modularOt,
     },
     {
-      src: GALLERY_MEDIA.hospitalWard,
+      src: GALLERY_MEDIA.privateRoom,
       spanClass: 'lg:col-span-5',
       aspectClass: 'aspect-[16/10] lg:aspect-auto lg:h-full',
-      ...t.galleryItems.hospitalWard,
+      ...t.galleryItems.privateRoom,
     },
     {
       src: GALLERY_MEDIA.ecgSuite,
@@ -102,7 +102,7 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
 
   return (
     <div className="no-print">
-      {/* Authoritative Slate Facility Mosaic */}
+      {/* Authoritative Slate Hospital Infrastructure Mosaic */}
       <section
         id="facilities"
         className="scroll-mt-24 py-16 sm:py-22 lg:py-24 bg-[#0F172A] text-white"
@@ -155,7 +155,7 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
         </div>
       </section>
 
-      {/* Consulting Doctors + Family Report Walkthrough */}
+      {/* Senior Consulting Doctors + Family Estimate Walkthrough */}
       <section
         id="doctors"
         className="scroll-mt-24 py-16 sm:py-22 bg-white border-b border-[#E2E8F0]"
@@ -181,7 +181,7 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
               {doctors.map((doc, idx) => {
                 const waUrl = buildWhatsAppBookingUrl(
                   config,
-                  `Consultation with ${doc.name}`
+                  `OPD Consultation with ${doc.name}`
                 );
                 return (
                   <Reveal key={`${doc.role}-${idx}`} delayMs={idx * 70}>
@@ -246,7 +246,7 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
             </div>
           </div>
 
-          {/* Family Report Walkthrough Card */}
+          {/* Transparent Billing & Discharge Walkthrough Card */}
           <Reveal delayMs={60}>
             <div className="rounded-2xl bg-[#F4F8FC] border border-[#E2E8F0] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
               <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 space-y-5">

@@ -3,14 +3,18 @@ import { Check } from 'lucide-react';
 import { ClinicConfig, Language, RateItem } from './types/clinic';
 import { TRANSLATIONS } from './data/translations';
 import { DEFAULT_RATE_CARD } from './data/rateCard';
-import { parseClinicParams } from './utils/clinicUtils';
+import {
+  applyTariffDiff,
+  decodeTariffDiff,
+  parseClinicParams,
+} from './utils/clinicUtils';
 import { ScrollProgress } from './components/ScrollProgress';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { RateCardSection } from './components/RateCardSection';
 import { WhyUsSection } from './components/WhyUsSection';
 import { FacilitiesAndDoctors } from './components/FacilitiesAndDoctors';
-import { HomeCollectionSection } from './components/HomeCollectionSection';
+import { HospitalAdmissionSection } from './components/HospitalAdmissionSection';
 import { ReportAccessSection } from './components/ReportAccessSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { ContactSection } from './components/ContactSection';
@@ -20,12 +24,12 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { AdminDrawer } from './components/AdminDrawer';
 
 const STORAGE_KEYS = {
-  rateCard: 'qds_clinic_rate_card_v2',
-  config: 'qds_clinic_config_v2',
+  rateCard: 'qds_hospital_tariff_v3',
+  config: 'qds_hospital_config_v3',
 };
 
 function readInitialState() {
-  const { config: urlConfig, flags, initialLang } = parseClinicParams(
+  const { config: urlConfig, flags, initialLang, encodedTariffs } = parseClinicParams(
     typeof window !== 'undefined' ? window.location.search : ''
   );
 
@@ -45,7 +49,10 @@ function readInitialState() {
   }
 
   let initialItems: RateItem[] = DEFAULT_RATE_CARD;
-  if (typeof window !== 'undefined') {
+  const decodedDiff = decodeTariffDiff(encodedTariffs);
+  if (decodedDiff) {
+    initialItems = applyTariffDiff(DEFAULT_RATE_CARD, decodedDiff);
+  } else if (!flags.hasCustomParams && typeof window !== 'undefined') {
     try {
       const savedItems = window.localStorage.getItem(STORAGE_KEYS.rateCard);
       if (savedItems) {
@@ -82,7 +89,7 @@ export default function App() {
   const t = TRANSLATIONS[lang];
 
   useEffect(() => {
-    document.title = `${config.name} | 3-Language Rate Card`;
+    document.title = `${config.name} | 3-Language Tariff Card`;
   }, [config.name]);
 
   useEffect(() => {
@@ -180,7 +187,7 @@ export default function App() {
         />
         <WhyUsSection t={t} />
         <FacilitiesAndDoctors config={config} t={t} lang={lang} />
-        <HomeCollectionSection config={config} t={t} lang={lang} />
+        <HospitalAdmissionSection config={config} t={t} lang={lang} />
         <ReportAccessSection config={config} t={t} />
         <TestimonialsSection t={t} lang={lang} />
         <ContactSection config={config} t={t} />
