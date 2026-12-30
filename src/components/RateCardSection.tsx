@@ -169,7 +169,7 @@ export function RateCardSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+            <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 w-full lg:w-auto">
               {/* Language Segmented Control */}
               <div
                 className="inline-flex items-center bg-white p-1 rounded-lg border border-slate-200 shadow-2xs"
@@ -185,7 +185,7 @@ export function RateCardSection({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => onSelectLang(btn.code)}
-                      className={`px-3 py-1.5 rounded-md text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`px-3 py-1.5 min-h-[36px] rounded-md text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         btn.code !== 'en' ? 'font-devanagari' : ''
                       } ${
                         isActive
@@ -209,7 +209,7 @@ export function RateCardSection({
                   type="button"
                   onClick={() => setViewMode('cards')}
                   aria-pressed={viewMode === 'cards'}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     viewMode === 'cards'
                       ? 'bg-[#EFF6FF] text-[#0B5CD6]'
                       : 'text-slate-600 hover:text-[#0F172A]'
@@ -222,7 +222,7 @@ export function RateCardSection({
                   type="button"
                   onClick={() => setViewMode('table')}
                   aria-pressed={viewMode === 'table'}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     viewMode === 'table'
                       ? 'bg-[#EFF6FF] text-[#0B5CD6]'
                       : 'text-slate-600 hover:text-[#0F172A]'
@@ -237,7 +237,7 @@ export function RateCardSection({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-[#0F172A] border border-slate-200 font-semibold px-3.5 py-2 rounded-lg text-xs sm:text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
+                className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#0F172A] border border-slate-200 font-semibold px-3.5 py-2 min-h-[40px] rounded-lg text-xs sm:text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
               >
                 <Printer className="w-3.5 h-3.5 text-[#0B5CD6]" strokeWidth={2} />
                 <span>{t.printBtn}</span>
@@ -280,7 +280,7 @@ export function RateCardSection({
           </div>
 
           <div
-            className="flex items-center gap-5 sm:gap-7 overflow-x-auto border-t border-slate-100"
+            className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar border-t border-slate-100"
             role="group"
             aria-label="Filter services by department"
           >
@@ -398,7 +398,7 @@ export function RateCardSection({
                           </div>
                         </div>
 
-                        <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
                           <div className="font-display text-xl font-extrabold text-[#0F172A] tabular-nums">
                             {formatINR(item.rate)}
                           </div>
@@ -407,7 +407,7 @@ export function RateCardSection({
                               type="button"
                               onClick={() => onToggleShortlist(item.id)}
                               aria-pressed={isAdded}
-                              className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                              className={`inline-flex items-center justify-center gap-1 px-3 py-2 min-h-[40px] rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                                 isAdded
                                   ? 'bg-[#0F172A] text-white border-[#0F172A]'
                                   : 'bg-white text-slate-700 border-slate-300 hover:border-[#0B5CD6] hover:text-[#0B5CD6]'
@@ -424,7 +424,7 @@ export function RateCardSection({
                               href={waUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                              className="inline-flex items-center justify-center px-3.5 py-2 min-h-[40px] rounded-lg bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-xs font-semibold transition-colors whitespace-nowrap"
                             >
                               {t.bookBtn}
                             </a>
@@ -605,15 +605,15 @@ export function RateCardSection({
         <div
           role="region"
           aria-label={t.shortlistTitle}
-          className="no-print fixed bottom-0 inset-x-0 z-40 px-3 pb-3 sm:px-6 sm:pb-4 pointer-events-none"
+          className="no-print fixed bottom-0 inset-x-0 z-40 px-3 sm:px-6 pb-safe pointer-events-none"
         >
-          <div className="animate-tray-in pointer-events-auto mx-auto max-w-4xl rounded-xl bg-[#0F172A] text-white border border-slate-700 shadow-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="animate-tray-in pointer-events-auto mx-auto max-w-4xl mb-3 sm:mb-4 rounded-xl bg-[#0F172A] text-white border border-slate-700 shadow-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B5CD6] shrink-0">
                 <ShoppingBag className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="leading-tight min-w-0">
-                <div className="text-xs text-slate-300 font-medium">
+                <div className="text-xs text-slate-300 font-medium truncate">
                   <span className="font-bold text-white tabular-nums">{selectedCount}</span>{' '}
                   {t.shortlistSelectedSuffix} · {t.shortlistEstimateLabel}
                 </div>
@@ -623,11 +623,11 @@ export function RateCardSection({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
               <button
                 type="button"
                 onClick={onClearShortlist}
-                className="px-3 py-2 rounded-lg border border-slate-600 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
+                className="px-3.5 py-2.5 min-h-[42px] rounded-lg border border-slate-600 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               >
                 {t.shortlistClearBtn}
               </button>
@@ -635,7 +635,7 @@ export function RateCardSection({
                 href={shortlistWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t.shortlistBookWaBtn}</span>

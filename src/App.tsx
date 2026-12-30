@@ -16,6 +16,7 @@ import { TestimonialsSection } from './components/TestimonialsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { AdminDrawer } from './components/AdminDrawer';
 
 const STORAGE_KEYS = {
@@ -192,6 +193,8 @@ export default function App() {
         label={t.floatingWaLabel}
         hasShortlist={hasShortlist}
       />
+
+      <MobileBottomNav config={config} lang={lang} hasShortlist={hasShortlist} />
 
       <AdminDrawer
         isOpen={drawerOpen}

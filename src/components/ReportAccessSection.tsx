@@ -130,7 +130,7 @@ export function ReportAccessSection({ config, t }: ReportAccessSectionProps) {
                     />
                     <button
                       type="submit"
-                      className="px-6 py-3 rounded-xl bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                      className="w-full sm:w-auto px-6 py-3 min-h-[46px] rounded-xl bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
                     >
                       {t.reportGetBtn}
                     </button>

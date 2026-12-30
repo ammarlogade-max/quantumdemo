@@ -105,7 +105,7 @@ export function HomeCollectionSection({ config, t, lang }: HomeCollectionSection
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSelectedIdx(idx)}
-                      className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                      className={`px-2.5 py-2.5 min-h-[44px] flex items-center justify-center text-center leading-tight rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-normal tabular-nums ${
                         active
                           ? 'bg-[#0B5CD6] text-white border-[#0B5CD6] shadow-xs'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-[#0B5CD6] hover:text-[#0B5CD6]'
@@ -123,7 +123,7 @@ export function HomeCollectionSection({ config, t, lang }: HomeCollectionSection
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold px-6 py-3.5 rounded-lg transition-colors text-sm sm:text-[15px] whitespace-nowrap shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold px-6 py-3.5 min-h-[48px] rounded-lg transition-colors text-sm sm:text-[15px] whitespace-nowrap shadow-xs"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                 <span>{t.homeCta}</span>

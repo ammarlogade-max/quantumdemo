@@ -186,8 +186,8 @@ export function HeroSection({
     <section id="top" className="no-print">
       {/* Bright Clinical Light-First Hero (Tata 1mg / Orange Health / Practo Pattern) */}
       <div className="bg-gradient-to-b from-[#F0F6FE] via-[#F6FAFF] to-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-18">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-10 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-18">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
             {/* Left: Trust + Live Predictive Test Search + Quick Actions */}
             <div className="lg:col-span-7 space-y-6">
               <div className="hero-rise-1 inline-flex items-center gap-2 text-xs font-semibold text-[#0B5CD6] bg-white border border-blue-200/80 px-3 py-1.5 rounded-full shadow-2xs">
@@ -210,7 +210,7 @@ export function HeroSection({
                   onSubmit={handleSearchSubmit}
                   className="flex items-center bg-white border-2 border-[#0B5CD6]/25 focus-within:border-[#0B5CD6] rounded-xl shadow-[0_12px_30px_-16px_rgba(11,92,214,0.28)] p-1.5 transition-colors"
                 >
-                  <Search className="w-5 h-5 text-[#0B5CD6] ml-3 shrink-0" strokeWidth={2.1} />
+                  <Search className="w-4 h-4 sm:w-5 sm:h-5 text-[#0B5CD6] ml-2.5 sm:ml-3 shrink-0" strokeWidth={2.1} />
                   <input
                     type="search"
                     value={heroQuery}
@@ -221,11 +221,11 @@ export function HeroSection({
                     }}
                     placeholder={ui.searchHint}
                     aria-label={ui.searchHint}
-                    className="flex-1 min-w-0 px-3 py-2.5 text-sm sm:text-[15px] text-[#0F172A] placeholder:text-slate-400 bg-transparent focus:outline-none"
+                    className="flex-1 min-w-0 px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-[15px] text-[#0F172A] placeholder:text-slate-400 bg-transparent focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="px-4 sm:px-5 py-2.5 rounded-lg bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-3.5 sm:px-5 py-2.5 min-h-[40px] rounded-lg bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {t.heroBtnRateCard}
                   </button>
@@ -336,19 +336,19 @@ export function HeroSection({
               </div>
 
               {/* Dual High-Conversion Links: Upload Prescription + Home Sample */}
-              <div className="hero-rise-4 flex flex-wrap items-center gap-3 pt-1">
+              <div className="hero-rise-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
                 <a
                   href={rxHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-lg transition-colors shadow-xs"
+                  className="inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-sm px-5 py-3 min-h-[46px] rounded-lg transition-colors shadow-xs"
                 >
                   <FileUp className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                   <span>{ui.prescriptionCta}</span>
                 </a>
                 <a
                   href="#home-collection"
-                  className="inline-flex items-center gap-2 bg-white hover:bg-[#F4F8FC] text-[#0F172A] border border-slate-300 font-semibold text-xs sm:text-sm px-5 py-3 rounded-lg transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F4F8FC] text-[#0F172A] border border-slate-300 font-semibold text-sm px-5 py-3 min-h-[46px] rounded-lg transition-colors"
                 >
                   <Home className="w-4 h-4 text-[#0B5CD6] shrink-0" strokeWidth={2} />
                   <span>{ui.homeLink}</span>
@@ -396,7 +396,7 @@ export function HeroSection({
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="p-4 sm:p-5 bg-white flex items-center justify-between gap-4 border-t border-slate-100">
+                <div className="p-3.5 sm:p-5 bg-white flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 border-t border-slate-100">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="w-10 h-10 rounded-lg bg-emerald-50 text-[#16A34A] flex items-center justify-center shrink-0">
                       <CalendarCheck2 className="w-5 h-5" strokeWidth={2} />
@@ -414,7 +414,7 @@ export function HeroSection({
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EFF6FF] hover:bg-[#0B5CD6] text-[#0B5CD6] hover:text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg bg-[#EFF6FF] hover:bg-[#0B5CD6] text-[#0B5CD6] hover:text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
                   >
                     <MessageCircle className="w-3.5 h-3.5" strokeWidth={2.2} />
                     <span>{t.bookBtn}</span>
@@ -428,15 +428,15 @@ export function HeroSection({
 
       {/* Apollo 24|7 / Max / Practo 4-Tile Quick Care Entry Bar */}
       <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80">
+        <div className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200/80">
             {ui.quickEntry.map((entry, idx) => {
               const Icon = ENTRY_ICONS[idx];
               return (
                 <a
                   key={entry.title}
                   href={entry.href}
-                  className="group flex items-center gap-3.5 py-4 sm:py-5 px-2 sm:px-5 hover:bg-[#F4F8FC] transition-colors"
+                  className="group flex items-center gap-3 py-4 sm:py-5 px-4 sm:px-5 bg-white hover:bg-[#F4F8FC] transition-colors min-h-[72px]"
                 >
                   <span
                     className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${ENTRY_TONES[idx]}`}

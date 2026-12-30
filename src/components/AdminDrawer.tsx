@@ -230,8 +230,8 @@ export function AdminDrawer({
           onClick={() => onOpenChange(true)}
           aria-label="Open Demo Builder & Rate Card Editor"
           title="Customize Demo"
-          className={`fixed left-5 z-40 group inline-flex items-center gap-0 hover:gap-2 bg-[#0F172A]/88 hover:bg-[#0F172A] text-white/95 text-xs font-semibold p-2.5 hover:px-3.5 rounded-full border border-white/15 shadow-md transition-all duration-200 opacity-85 hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CD6] focus-visible:ring-offset-2 ${
-            hasShortlist ? 'bottom-28 sm:bottom-24' : 'bottom-5'
+          className={`fixed left-3.5 sm:left-5 z-40 group inline-flex items-center gap-0 hover:gap-2 bg-[#0F172A]/88 hover:bg-[#0F172A] text-white/95 text-xs font-semibold p-2.5 hover:px-3.5 rounded-full border border-white/15 shadow-md transition-all duration-200 opacity-85 hover:opacity-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5CD6] focus-visible:ring-offset-2 ${
+            hasShortlist ? 'bottom-28 sm:bottom-24' : 'bottom-20 md:bottom-5'
           }`}
         >
           <Settings2 className="w-4 h-4 text-emerald-400 shrink-0" strokeWidth={2.2} />
@@ -282,7 +282,7 @@ export function AdminDrawer({
 
         {/* Drawer Tabs */}
         <div
-          className="px-5 pt-3 pb-0 border-b border-slate-200 bg-white flex items-center gap-1"
+          className="px-4 sm:px-5 pt-3 pb-0 border-b border-slate-200 bg-white flex items-center gap-1 overflow-x-auto no-scrollbar"
           role="tablist"
           aria-label="Editor sections"
         >

@@ -233,7 +233,7 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
                           href={waUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-2 bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0B5CD6] hover:bg-[#0847A8] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl transition-colors whitespace-nowrap"
                         >
                           <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2} />
                           <span>{t.docBookBtn}</span>
@@ -275,7 +275,7 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
                     href={buildWhatsAppReportUrl(config)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#16A34A] text-[#0F172A] hover:text-white border border-[#CBD5E1] hover:border-[#16A34A] text-xs sm:text-sm font-semibold transition-colors shadow-xs"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-white hover:bg-[#16A34A] text-[#0F172A] hover:text-white border border-[#CBD5E1] hover:border-[#16A34A] text-xs sm:text-sm font-semibold transition-colors shadow-xs"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={2} />
                     <span>{counseling.cta}</span>
