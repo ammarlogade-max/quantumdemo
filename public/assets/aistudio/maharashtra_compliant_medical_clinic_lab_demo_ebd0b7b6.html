@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Shree Sai Diagnostics &amp; Clinic | Official 3-Language Rate Card</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F172A',
+            teal: {
+              DEFAULT: '#0D9488',
+              dark: '#0F766E',
+              light: '#CCFBF1',
+              soft: '#F0FDFA',
+            },
+            alabaster: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
+            devanagari: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* Tabular numbers for crisp price alignment */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Smooth subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-navy font-sans antialiased selection:bg-teal-light selection:text-teal-dark overflow-x-hidden">
+
+  <!-- 1. TOP COMPLIANCE STRIP -->
+  <div class="bg-navy text-white text-xs sm:text-sm py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
+      <div class="flex items-center gap-2 font-medium tracking-wide">
+        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </span>
+        <span data-i18n="topCompliance">Maharashtra Clinical Establishment Act Compliant • Verified 3-Language Rate Card</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-4 text-slate-300 text-xs">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-teal" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="clinic-city-text">Kothrud, Pune</span>
+        </span>
+        <span class="text-slate-600">|</span>
+        <a href="tel:+919876543210" class="clinic-tel-link hover:text-white transition-colors tabular-nums">
+          +91 <span class="clinic-phone-text">9876543210</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. STICKY CLEAN NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 transition-shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <!-- Brand Logo + Dynamic Name -->
+        <a href="#" class="flex items-center gap-3 min-w-0 group">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-teal-soft border border-teal/20 flex items-center justify-center shrink-0 group-hover:bg-teal group-hover:text-white transition-colors text-teal">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="clinic-name-text font-bold text-navy text-sm sm:text-lg leading-tight truncate">
+              Shree Sai Diagnostics &amp; Clinic
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="clinic-city-text truncate">Kothrud, Pune</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+          <a href="#rate-card" data-i18n="navRateCard" class="hover:text-teal transition-colors">Rate Card</a>
+          <a href="#facilities" data-i18n="navFacilities" class="hover:text-teal transition-colors">Facilities</a>
+          <a href="#about" data-i18n="navAbout" class="hover:text-teal transition-colors">About</a>
+          <a href="#contact" data-i18n="navContact" class="hover:text-teal transition-colors">Contact</a>
+        </nav>
+
+        <!-- Right Controls: Language Switcher + WhatsApp CTA -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Compact Header Language Switcher -->
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-full border border-slate-200" role="group" aria-label="Language Switcher">
+            <button
+              type="button"
+              onclick="setLanguage('en')"
+              data-lang-btn="en"
+              class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer"
+            >EN</button>
+            <button
+              type="button"
+              onclick="setLanguage('mr')"
+              data-lang-btn="mr"
+              class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold font-devanagari transition-all cursor-pointer"
+            >मराठी</button>
+            <button
+              type="button"
+              onclick="setLanguage('hi')"
+              data-lang-btn="hi"
+              class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold font-devanagari transition-all cursor-pointer"
+            >हिं</button>
+          </div>
+
+          <!-- WhatsApp CTA -->
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="clinic-wa-link hidden sm:inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm hover:shadow transition-all"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span data-i18n="navBookWa">Book on WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. EDITORIAL HERO SECTION -->
+  <section id="about" class="relative bg-alabaster border-b border-slate-200 overflow-hidden">
+    <!-- Subtle editorial grid background -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:40px_40px] opacity-30 pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Content -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Pill Badge -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs sm:text-sm font-semibold text-teal-dark">
+            <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span data-i18n="heroBadge">NABL Accredited Style • Govt. Compliant Display</span>
+          </div>
+
+          <!-- Dynamic Clinic Name as Main H1 -->
+          <div class="space-y-2">
+            <h1 class="clinic-name-text text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy tracking-tight leading-[1.15]">
+              Shree Sai Diagnostics &amp; Clinic
+            </h1>
+            <p class="text-sm sm:text-base font-semibold text-teal flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span class="clinic-city-text">Kothrud, Pune</span>
+            </p>
+          </div>
+
+          <!-- Clear Subtitle -->
+          <p data-i18n="heroSubtitle" class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+            Trusted healthcare and precision pathology with 100% transparent pricing. View our official standardized rate card in Marathi, Hindi, and English as mandated by the Maharashtra Clinical Establishment Bill (2026).
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+            <a
+              href="#rate-card"
+              class="inline-flex items-center justify-center gap-2 bg-teal hover:bg-teal-dark text-white font-semibold px-6 py-3.5 rounded-xl shadow-md shadow-teal/20 transition-all text-sm sm:text-base"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span data-i18n="heroBtnRateCard">View Official Rate Card</span>
+            </a>
+
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="clinic-wa-link inline-flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold px-6 py-3.5 rounded-xl shadow-sm transition-all text-sm sm:text-base"
+            >
+              <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+              </svg>
+              <span data-i18n="heroBtnBook">Book Appointment</span>
+            </a>
+          </div>
+
+          <!-- 3 Subtle Trust Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200 max-w-xl">
+            <div>
+              <div class="text-xl sm:text-2xl font-extrabold text-navy tabular-nums">15+</div>
+              <div data-i18n="metric1" class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Years Trust</div>
+            </div>
+            <div class="border-l border-slate-200 pl-4">
+              <div class="text-xl sm:text-2xl font-extrabold text-navy tabular-nums">50,000+</div>
+              <div data-i18n="metric2" class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Patients Served</div>
+            </div>
+            <div class="border-l border-slate-200 pl-4">
+              <div class="text-xl sm:text-2xl font-extrabold text-teal tabular-nums">Same Day</div>
+              <div data-i18n="metric3" class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Digital Reports</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual Showcase -->
+        <div class="lg:col-span-5">
+          <div class="relative mx-auto max-w-md lg:max-w-none">
+            <!-- Main Clean Medical Image Card -->
+            <div class="relative rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xl shadow-slate-200/70">
+              <div class="aspect-[4/3] w-full bg-gradient-to-br from-teal-soft via-slate-50 to-emerald-50 relative overflow-hidden">
+                <img
+                  src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=900&q=80"
+                  alt="Modern medical clinic and diagnostic center"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.display='none'; document.getElementById('hero-img-fallback').classList.remove('hidden');"
+                />
+                <!-- Graceful fallback if image fails -->
+                <div id="hero-img-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-teal-soft to-slate-100">
+                  <div class="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center text-teal mb-3">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                  </div>
+                  <p class="font-bold text-navy text-sm clinic-name-text">Shree Sai Diagnostics &amp; Clinic</p>
+                  <p class="text-xs text-slate-500 mt-1">Modern Pathology &amp; Consultation</p>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-navy/60 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-4 right-4 text-white flex items-end justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-medium text-teal-light uppercase tracking-wider" data-i18n="heroCardTag">Verified Healthcare</div>
+                    <div class="font-bold text-sm sm:text-base" data-i18n="heroCardTitle">Transparent Patient Care</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow">
+                    MH Bill 2026 ✓
+                  </span>
+                </div>
+              </div>
+
+              <!-- Live 3-Language Mini Preview Strip -->
+              <div class="p-4 sm:p-5 bg-white">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="livePreviewLabel">Live Compliant Display</span>
+                  <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+                    <span class="px-2 py-0.5 rounded bg-teal-soft text-teal-dark">मराठी</span>
+                    <span class="px-2 py-0.5 rounded bg-teal-soft text-teal-dark">हिंदी</span>
+                    <span class="px-2 py-0.5 rounded bg-teal-soft text-teal-dark">EN</span>
+                  </div>
+                </div>
+                <div class="space-y-2.5 text-sm">
+                  <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                    <span class="text-slate-700 font-medium" data-i18n="previewTest1">OPD General Consultation</span>
+                    <span class="font-bold text-navy tabular-nums">₹500</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                    <span class="text-slate-700 font-medium" data-i18n="previewTest2">Complete Blood Count (CBC)</span>
+                    <span class="font-bold text-navy tabular-nums">₹350</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1.5">
+                    <span class="text-slate-700 font-medium" data-i18n="previewTest3">Thyroid Profile (T3, T4, TSH)</span>
+                    <span class="font-bold text-navy tabular-nums">₹550</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. OFFICIAL 3-LANGUAGE RATE CARD SECTION (STAR FEATURE) -->
+  <section id="rate-card" class="py-14 sm:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span data-i18n="rateSectionKicker">Standardized &amp; Govt. Compliant</span>
+          </div>
+          <h2 data-i18n="rateSectionTitle" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-navy tracking-tight">
+            Official 3-Language Rate Card
+          </h2>
+          <p data-i18n="rateSectionSubtitle" class="text-sm sm:text-base text-slate-600">
+            All consultation fees, pathology blood tests, and imaging charges are fixed and transparently displayed. Switch language anytime below.
+          </p>
+        </div>
+
+        <!-- Prominent Language Pill Switcher above Rate Card -->
+        <div class="inline-flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner self-start md:self-auto">
+          <button
+            type="button"
+            onclick="setLanguage('en')"
+            data-lang-btn="en"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer"
+          >English</button>
+          <button
+            type="button"
+            onclick="setLanguage('mr')"
+            data-lang-btn="mr"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold font-devanagari transition-all cursor-pointer"
+          >मराठी</button>
+          <button
+            type="button"
+            onclick="setLanguage('hi')"
+            data-lang-btn="hi"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold font-devanagari transition-all cursor-pointer"
+          >हिंदी</button>
+        </div>
+      </div>
+
+      <!-- Controls Bar: Search + Category Filter Pills -->
+      <div class="bg-alabaster border border-slate-200 rounded-2xl p-4 sm:p-5 mb-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Search Input -->
+          <div class="relative w-full lg:w-96">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              id="rate-search"
+              oninput="renderRateCard()"
+              placeholder="Search test or consultation (e.g. CBC, Thyroid, OPD)..."
+              data-i18n-placeholder="searchPlaceholder"
+              class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-navy placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal transition-all"
+            />
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="category-filters">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Rate Card Table (Desktop) & Cards (Mobile) -->
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-bold">
+                <th class="py-4 px-6" data-i18n="colService">Test / Service Name</th>
+                <th class="py-4 px-6" data-i18n="colCategory">Category</th>
+                <th class="py-4 px-6" data-i18n="colTime">Report / Time</th>
+                <th class="py-4 px-6 text-right" data-i18n="colRate">Standard Rate (₹)</th>
+                <th class="py-4 px-6 text-right" data-i18n="colAction">Action</th>
+              </tr>
+            </thead>
+            <tbody id="rate-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div id="rate-mobile-list" class="md:hidden divide-y divide-slate-100">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="rate-empty-state" class="hidden py-12 px-4 text-center">
+          <p class="text-slate-500 font-medium text-sm" data-i18n="emptySearch">No matching test or service found. Try another keyword.</p>
+        </div>
+      </div>
+
+      <!-- Footnote Disclaimer -->
+      <p data-i18n="rateNote" class="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Prices are standardized and inclusive of basic sample collection at clinic. Home sample collection available on request.
+      </p>
+    </div>
+  </section>
+
+  <!-- 5. KEY FACILITIES & PATIENT CARE SECTION -->
+  <section id="facilities" class="py-14 sm:py-20 bg-alabaster border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <span class="text-xs font-bold uppercase tracking-wider text-teal" data-i18n="facKicker">Why Patients Trust Us</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy mt-2" data-i18n="facTitle">Key Facilities &amp; Patient Care</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <!-- Facility 1 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-xl bg-teal-soft text-teal flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+          </div>
+          <h3 data-i18n="fac1Title" class="font-bold text-navy text-base mb-2">Automated Pathology Lab</h3>
+          <p data-i18n="fac1Desc" class="text-sm text-slate-600 leading-relaxed">Fully computerized analyzers for accurate, reliable, and barcoded blood test reports.</p>
+        </div>
+
+        <!-- Facility 2 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 data-i18n="fac2Title" class="font-bold text-navy text-base mb-2">Experienced Doctors</h3>
+          <p data-i18n="fac2Desc" class="text-sm text-slate-600 leading-relaxed">Qualified physicians and specialists providing attentive diagnosis and personal care.</p>
+        </div>
+
+        <!-- Facility 3 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 data-i18n="fac3Title" class="font-bold text-navy text-base mb-2">Digital Reports on WhatsApp</h3>
+          <p data-i18n="fac3Desc" class="text-sm text-slate-600 leading-relaxed">Receive verified PDF lab reports straight to your WhatsApp the very same day.</p>
+        </div>
+
+        <!-- Facility 4 -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 data-i18n="fac4Title" class="font-bold text-navy text-base mb-2">Clean &amp; Safe Environment</h3>
+          <p data-i18n="fac4Desc" class="text-sm text-slate-600 leading-relaxed">Strict hygiene, sterile single-use sample kits, and comfortable waiting lounge.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TIMINGS, ADDRESS & DIRECT CONTACT SECTION -->
+  <section id="contact" class="py-14 sm:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-stretch">
+        <!-- Left: Timings & Direct Contact Card -->
+        <div class="bg-alabaster border border-slate-200 rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal" data-i18n="contactKicker">Visit or Call Us</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-navy mt-1" data-i18n="contactTitle">Clinic Timings &amp; Contact</h2>
+            </div>
+
+            <!-- Timings Grid -->
+            <div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+              <div class="p-4 flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-700" data-i18n="timeMorning">Morning OPD</span>
+                <span class="font-bold text-navy tabular-nums">09:00 AM – 01:30 PM</span>
+              </div>
+              <div class="p-4 flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-700" data-i18n="timeEvening">Evening OPD</span>
+                <span class="font-bold text-navy tabular-nums">05:00 PM – 09:30 PM</span>
+              </div>
+              <div class="p-4 flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-700" data-i18n="timeLab">Pathology &amp; Sample Collection</span>
+                <span class="font-bold text-teal tabular-nums">07:30 AM – 08:30 PM</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Address & Phone -->
+            <div class="space-y-3 text-sm text-slate-700">
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-teal shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <div>
+                  <div class="font-bold text-navy clinic-name-text">Shree Sai Diagnostics &amp; Clinic</div>
+                  <div class="text-slate-600 clinic-city-text">Kothrud, Pune</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                <a href="tel:+919876543210" class="clinic-tel-link font-bold text-navy hover:text-teal tabular-nums">
+                  +91 <span class="clinic-phone-text">9876543210</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Big Green Chat on WhatsApp Button -->
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="clinic-wa-link w-full inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-emerald-600/20 transition-all text-sm sm:text-base"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span data-i18n="contactWaBtn">Chat on WhatsApp</span>
+          </a>
+        </div>
+
+        <!-- Right: Interactive Styled Location Card -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-100 via-teal-soft/50 to-slate-50 min-h-[300px] flex flex-col items-center justify-center p-8 text-center">
+          <!-- Decorative Map Grid -->
+          <div class="absolute inset-0 bg-[linear-gradient(to_right,#cbd5e1_1px,transparent_1px),linear-gradient(to_bottom,#cbd5e1_1px,transparent_1px)] bg-[size:32px_32px] opacity-35 pointer-events-none"></div>
+
+          <div class="relative z-10 max-w-sm bg-white/95 backdrop-blur p-6 rounded-2xl border border-slate-200 shadow-lg space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-teal text-white flex items-center justify-center shadow-md shadow-teal/30">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-navy text-lg clinic-name-text">Shree Sai Diagnostics &amp; Clinic</h3>
+              <p class="text-sm text-slate-600 mt-1 clinic-city-text">Kothrud, Pune</p>
+            </div>
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="clinic-map-link inline-flex items-center justify-center gap-2 bg-navy hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
+            >
+              <span data-i18n="openMaps">Open in Google Maps</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. CLEAN PROFESSIONAL FOOTER -->
+  <footer class="bg-navy text-slate-300 py-10 px-4 sm:px-6 lg:px-8 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="space-y-1">
+        <div class="text-white font-bold text-base clinic-name-text">Shree Sai Diagnostics &amp; Clinic</div>
+        <div class="text-xs text-slate-400">
+          <span class="clinic-city-text">Kothrud, Pune</span> • +91 <span class="clinic-phone-text tabular-nums">9876543210</span>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 space-y-1 sm:text-right">
+        <div>&copy; <span id="current-year">2026</span> <span class="clinic-name-text">Shree Sai Diagnostics &amp; Clinic</span>. <span data-i18n="footerRights">All rights reserved.</span></div>
+        <div class="text-slate-500">Powered by <span class="text-teal-light font-semibold">Quantum Digital Solutions</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 8. FLOATING "DEMO BUILDER" BUTTON (MINI ADMIN PANEL FOR SELLER) -->
+  <button
+    type="button"
+    onclick="toggleDemoDrawer(true)"
+    class="fixed bottom-5 left-5 z-50 inline-flex items-center gap-2 bg-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg shadow-navy/25 border border-slate-700 transition-all hover:scale-105 cursor-pointer"
+  >
+    <span>✨</span>
+    <span>Customize Demo</span>
+  </button>
+
+  <!-- Demo Builder Slide-Over Drawer -->
+  <div id="demo-drawer-backdrop" onclick="toggleDemoDrawer(false)" class="fixed inset-0 z-50 bg-navy/40 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside
+    id="demo-drawer"
+    class="fixed inset-y-0 left-0 z-50 w-full max-w-sm bg-white shadow-2xl border-r border-slate-200 transform -translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-alabaster">
+      <div>
+        <h3 class="font-extrabold text-navy text-base flex items-center gap-1.5">
+          <span>✨</span> Demo Link Builder
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Personalize this site for any clinic/lab in 5 seconds.</p>
+      </div>
+      <button type="button" onclick="toggleDemoDrawer(false)" class="p-2 rounded-lg hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer" aria-label="Close">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4 flex-1 overflow-y-auto">
+      <div>
+        <label for="input-clinic-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Clinic / Lab Name</label>
+        <input
+          type="text"
+          id="input-clinic-name"
+          placeholder="e.g. Aarogya Pathology Lab"
+          class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-navy focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal"
+        />
+      </div>
+
+      <div>
+        <label for="input-clinic-city" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">City / Area</label>
+        <input
+          type="text"
+          id="input-clinic-city"
+          placeholder="e.g. Baner, Pune"
+          class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-navy focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal"
+        />
+      </div>
+
+      <div>
+        <label for="input-clinic-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone / WhatsApp Number (10 Digits)</label>
+        <input
+          type="tel"
+          id="input-clinic-phone"
+          placeholder="e.g. 9876543210"
+          class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-navy tabular-nums focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal"
+        />
+      </div>
+
+      <!-- Generated URL Preview -->
+      <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Live Client Link Preview</div>
+        <div id="generated-link-preview" class="text-xs text-teal-dark break-all font-mono"></div>
+      </div>
+
+      <div class="pt-2 space-y-2.5">
+        <button
+          type="button"
+          onclick="applyAndCopyDemo()"
+          class="w-full inline-flex items-center justify-center gap-2 bg-teal hover:bg-teal-dark text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-teal/20 transition-all text-sm cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          Apply &amp; Copy Client Link
+        </button>
+
+        <button
+          type="button"
+          onclick="shareDemoOnWhatsApp()"
+          class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition-all text-sm cursor-pointer"
+        >
+          Send Demo via WhatsApp →
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-200 bg-alabaster text-[11px] text-slate-500 text-center">
+      Quantum Digital Solutions • Seller Tool
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 bg-navy text-white text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700"
+  >
+    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">✓</span>
+    <span id="toast-message">Link Copied! Ready to send on WhatsApp</span>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // 1. State Management
+    let currentLang = 'en';
+    let currentCategory = 'all';
+    let clinicData = {
+      name: 'Shree Sai Diagnostics & Clinic',
+      city: 'Kothrud, Pune',
+      phone: '9876543210'
+    };
+
+    // 2. Full 3-Language Dictionary
+    const i18n = {
+      en: {
+        topCompliance: 'Maharashtra Clinical Establishment Act Compliant • Verified 3-Language Rate Card',
+        navRateCard: 'Rate Card',
+        navFacilities: 'Facilities',
+        navAbout: 'About',
+        navContact: 'Contact',
+        navBookWa: 'Book on WhatsApp',
+        heroBadge: 'NABL Accredited Style • Govt. Compliant Display',
+        heroSubtitle: 'Trusted healthcare and precision pathology with 100% transparent pricing. View our official standardized rate card in Marathi, Hindi, and English as mandated by the Maharashtra Clinical Establishment Bill (2026).',
+        heroBtnRateCard: 'View Official Rate Card',
+        heroBtnBook: 'Book Appointment',
+        metric1: 'Years Trust',
+        metric2: 'Patients Served',
+        metric3: 'Digital Reports',
+        heroCardTag: 'Verified Healthcare',
+        heroCardTitle: 'Transparent Patient Care',
+        livePreviewLabel: 'Live Compliant Display',
+        previewTest1: 'OPD General Consultation',
+        previewTest2: 'Complete Blood Count (CBC)',
+        previewTest3: 'Thyroid Profile (T3, T4, TSH)',
+        rateSectionKicker: 'Standardized & Govt. Compliant',
+        rateSectionTitle: 'Official 3-Language Rate Card',
+        rateSectionSubtitle: 'All consultation fees, pathology blood tests, and imaging charges are fixed and transparently displayed. Switch language anytime below.',
+        searchPlaceholder: 'Search test or consultation (e.g. CBC, Thyroid, OPD)...',
+        colService: 'Test / Service Name',
+        colCategory: 'Category',
+        colTime: 'Report / Time',
+        colRate: 'Standard Rate (₹)',
+        colAction: 'Action',
+        btnBook: 'Book',
+        emptySearch: 'No matching test or service found. Try another keyword.',
+        rateNote: 'Prices are standardized and inclusive of basic sample collection at clinic. Home sample collection available on request.',
+        facKicker: 'Why Patients Trust Us',
+        facTitle: 'Key Facilities & Patient Care',
+        fac1Title: 'Automated Pathology Lab',
+        fac1Desc: 'Fully computerized analyzers for accurate, reliable, and barcoded blood test reports.',
+        fac2Title: 'Experienced Doctors',
+        fac2Desc: 'Qualified physicians and specialists providing attentive diagnosis and personal care.',
+        fac3Title: 'Digital Reports on WhatsApp',
+        fac3Desc: 'Receive verified PDF lab reports straight to your WhatsApp the very same day.',
+        fac4Title: 'Clean & Safe Environment',
+        fac4Desc: 'Strict hygiene, sterile single-use sample kits, and comfortable waiting lounge.',
+        contactKicker: 'Visit or Call Us',
+        contactTitle: 'Clinic Timings & Contact',
+        timeMorning: 'Morning OPD',
+        timeEvening: 'Evening OPD',
+        timeLab: 'Pathology & Sample Collection',
+        contactWaBtn: 'Chat on WhatsApp',
+        openMaps: 'Open in Google Maps',
+        footerRights: 'All rights reserved.',
+        catAll: 'All',
+        catConsult: 'Consultations',
+        catPathology: 'Pathology & Blood Tests',
+        catImaging: 'Imaging & ECG',
+        catPackages: 'Health Packages'
+      },
+      mr: {
+        topCompliance: 'महाराष्ट्र क्लिनिकल एस्टॅब्लिशमेंट कायदा सुसंगत • प्रमाणित ३-भाषिक दरपत्रक',
+        navRateCard: 'दरपत्रक',
+        navFacilities: 'सुविधा',
+        navAbout: 'माहिती',
+        navContact: 'संपर्क',
+        navBookWa: 'व्हॉट्सॲप बुकिंग',
+        heroBadge: 'NABL मानक दर्जा • शासन प्रमाणित दरपत्रक',
+        heroSubtitle: '१००% पारदर्शक दरांसह विश्वासार्ह आरोग्यसेवा आणि अचूक पॅथॉलॉजी तपासण्या. महाराष्ट्र क्लिनिकल एस्टॅब्लिशमेंट विधेयक (२०२६) नुसार मराठी, हिंदी आणि इंग्रजीमध्ये अधिकृत दरपत्रक पहा.',
+        heroBtnRateCard: 'अधिकृत दरपत्रक पहा',
+        heroBtnBook: 'अपॉइंटमेंट बुक करा',
+        metric1: 'वर्षांचा विश्वास',
+        metric2: 'रुग्ण सेवा',
+        metric3: 'डिजिटल रिपोर्ट्स',
+        heroCardTag: 'प्रमाणित आरोग्यसेवा',
+        heroCardTitle: 'पारदर्शक रुग्णसेवा',
+        livePreviewLabel: 'लाईव्ह ३-भाषिक प्रदर्शन',
+        previewTest1: 'ओपीडी सामान्य तपासणी',
+        previewTest2: 'कम्प्लीट ब्लड काउंट (CBC)',
+        previewTest3: 'थायरॉईड प्रोफाईल (T3, T4, TSH)',
+        rateSectionKicker: 'प्रमाणित व पारदर्शक दर',
+        rateSectionTitle: 'अधिकृत ३-भाषिक दरपत्रक',
+        rateSectionSubtitle: 'सर्व तपासणी शुल्क, रक्त तपासण्या आणि इमेजिंग दर निश्चित व पारदर्शक आहेत. कधीही भाषा बदला.',
+        searchPlaceholder: 'तपासणी किंवा सेवा शोधा (उदा. CBC, थायरॉईड, OPD)...',
+        colService: 'तपासणी / सेवेचे नाव',
+        colCategory: 'विभाग',
+        colTime: 'रिपोर्ट वेळ',
+        colRate: 'प्रमाणित दर (₹)',
+        colAction: 'कृती',
+        btnBook: 'बुक करा',
+        emptySearch: 'कोणतीही जुळणारी तपासणी सापडली नाही. कृपया दुसरा शब्द वापरून पहा.',
+        rateNote: 'सर्व दर प्रमाणित आहेत आणि क्लिनिकमधील मूलभूत नमुना संकलनासह आहेत. विनंतीनुसार घरून नमुना संकलन उपलब्ध.',
+        facKicker: 'रुग्ण आमच्यावर विश्वास का ठेवतात',
+        facTitle: 'प्रमुख सुविधा व रुग्णसेवा',
+        fac1Title: 'ऑटोमेटेड पॅथॉलॉजी लॅब',
+        fac1Desc: 'अचूक आणि विश्वासार्ह रक्त तपासणी रिपोर्ट्ससाठी अत्याधुनिक संगणकीकृत यंत्रणा.',
+        fac2Title: 'अनुभवी डॉक्टर्स',
+        fac2Desc: 'तज्ज्ञ डॉक्टरांकडून काळजीपूर्वक निदान आणि वैयक्तिक उपचार.',
+        fac3Title: 'व्हॉट्सॲपवर डिजिटल रिपोर्ट',
+        fac3Desc: 'प्रमाणित PDF लॅब रिपोर्ट त्याच दिवशी थेट तुमच्या व्हॉट्सॲपवर मिळवा.',
+        fac4Title: 'स्वच्छ व सुरक्षित परिसर',
+        fac4Desc: 'उत्कृष्ट स्वच्छता, निर्जंतुक उपकरणे आणि आरामदायी प्रतीक्षालय.',
+        contactKicker: 'भेट द्या किंवा कॉल करा',
+        contactTitle: 'क्लिनिक वेळ व संपर्क',
+        timeMorning: 'सकाळची ओपीडी',
+        timeEvening: 'संध्याकाळची ओपीडी',
+        timeLab: 'पॅथॉलॉजी व रक्त संकलन',
+        contactWaBtn: 'व्हॉट्सॲपवर चॅट करा',
+        openMaps: 'Google Maps मध्ये पहा',
+        footerRights: 'सर्व हक्क राखीव.',
+        catAll: 'सर्व',
+        catConsult: 'तपासणी / ओपीडी',
+        catPathology: 'पॅथॉलॉजी व रक्त तपासण्या',
+        catImaging: 'इमेजिंग व ईसीजी',
+        catPackages: 'हेल्थ पॅकेजेस'
+      },
+      hi: {
+        topCompliance: 'महाराष्ट्र क्लिनिकल एस्टैब्लिशमेंट एक्ट अनुरूप • प्रमाणित 3-भाषा रेट कार्ड',
+        navRateCard: 'रेट कार्ड',
+        navFacilities: 'सुविधाएं',
+        navAbout: 'परिचय',
+        navContact: 'संपर्क',
+        navBookWa: 'व्हाट्सएप बुकिंग',
+        heroBadge: 'NABL मानक गुणवत्ता • सरकारी नियम अनुरूप',
+        heroSubtitle: '100% पारदर्शी दरों के साथ विश्वसनीय स्वास्थ्य सेवा और सटीक पैथोलॉजी जांच। महाराष्ट्र क्लिनिकल एस्टैब्लिशमेंट बिल (2026) के अनुसार मराठी, हिंदी और अंग्रेजी में आधिकारिक रेट कार्ड देखें।',
+        heroBtnRateCard: 'आधिकारिक रेट कार्ड देखें',
+        heroBtnBook: 'अपॉइंटमेंट बुक करें',
+        metric1: 'वर्षों का भरोसा',
+        metric2: 'मरीज़ों की सेवा',
+        metric3: 'डिजिटल रिपोर्ट्स',
+        heroCardTag: 'सत्यापित स्वास्थ्य सेवा',
+        heroCardTitle: 'पारदर्शी मरीज़ देखभाल',
+        livePreviewLabel: 'लाइव 3-भाषा प्रदर्शन',
+        previewTest1: 'ओपीडी सामान्य परामर्श',
+        previewTest2: 'कम्प्लीट ब्लड काउंट (CBC)',
+        previewTest3: 'थायराइड प्रोफाइल (T3, T4, TSH)',
+        rateSectionKicker: 'मानकीकृत और सरकारी अनुरूप',
+        rateSectionTitle: 'आधिकारिक 3-भाषा रेट कार्ड',
+        rateSectionSubtitle: 'सभी परामर्श शुल्क, ब्लड टेस्ट और इमेजिंग चार्ज निश्चित और पारदर्शी हैं। नीचे कभी भी भाषा बदलें।',
+        searchPlaceholder: 'टेस्ट या सेवा खोजें (जैसे CBC, थायराइड, OPD)...',
+        colService: 'टेस्ट / सेवा का नाम',
+        colCategory: 'श्रेणी',
+        colTime: 'रिपोर्ट समय',
+        colRate: 'मानक दर (₹)',
+        colAction: 'एक्शन',
+        btnBook: 'बुक करें',
+        emptySearch: 'कोई मिलती-जुलती जांच नहीं मिली। कृपया दूसरा शब्द खोजें।',
+        rateNote: 'सभी दरें मानकीकृत हैं और क्लिनिक में सैंपल कलेक्शन सहित हैं। अनुरोध पर होम सैंपल कलेक्शन उपलब्ध।',
+        facKicker: 'मरीज़ हम पर भरोसा क्यों करते हैं',
+        facTitle: 'प्रमुख सुविधाएं और देखभाल',
+        fac1Title: 'ऑटोमेटेड पैथोलॉजी लैब',
+        fac1Desc: 'सटीक और विश्वसनीय ब्लड टेस्ट रिपोर्ट के लिए आधुनिक कंप्यूटरीकृत मशीनें।',
+        fac2Title: 'अनुभवी डॉक्टर्स',
+        fac2Desc: 'योग्य चिकित्सकों और विशेषज्ञों द्वारा व्यक्तिगत और ध्यानपूर्वक उपचार।',
+        fac3Title: 'व्हाट्सएप पर डिजिटल रिपोर्ट',
+        fac3Desc: 'सत्यापित PDF लैब रिपोर्ट उसी दिन सीधे अपने व्हाट्सएप पर प्राप्त करें।',
+        fac4Title: 'स्वच्छ और सुरक्षित वातावरण',
+        fac4Desc: 'उच्च स्वच्छता मानक, सुरक्षित किट और आरामदायक प्रतीक्षा कक्ष।',
+        contactKicker: 'पधारें या कॉल करें',
+        contactTitle: 'क्लिनिक समय और संपर्क',
+        timeMorning: 'सुबह की ओपीडी',
+        timeEvening: 'शाम की ओपीडी',
+        timeLab: 'पैथोलॉजी और सैंपल कलेक्शन',
+        contactWaBtn: 'व्हाट्सएप पर चैट करें',
+        openMaps: 'Google Maps में खोलें',
+        footerRights: 'सर्वाधिकार सुरक्षित।',
+        catAll: 'सभी',
+        catConsult: 'परामर्श / ओपीडी',
+        catPathology: 'पैथोलॉजी और ब्लड टेस्ट',
+        catImaging: 'इमेजिंग और ईसीजी',
+        catPackages: 'हेल्थ पैकेज'
+      }
+    };
+
+    // 3. Realistic 3-Language Rate Card Dataset (14 items)
+    const rateCardItems = [
+      {
+        id: 1,
+        cat: 'consult',
+        rate: 500,
+        time: { en: 'Same Visit', mr: 'त्याच वेळी', hi: 'तुरंत' },
+        name: {
+          en: 'OPD General Consultation',
+          mr: 'ओपीडी सामान्य तपासणी',
+          hi: 'ओपीडी सामान्य परामर्श'
+        }
+      },
+      {
+        id: 2,
+        cat: 'consult',
+        rate: 800,
+        time: { en: 'By Appointment', mr: 'अपॉइंटमेंटनुसार', hi: 'अपॉइंटमेंट द्वारा' },
+        name: {
+          en: 'Specialist Consultation',
+          mr: 'तज्ज्ञ डॉक्टर सल्लामसलत',
+          hi: 'विशेषज्ञ डॉक्टर परामर्श'
+        }
+      },
+      {
+        id: 3,
+        cat: 'pathology',
+        rate: 350,
+        time: { en: '4 Hours', mr: '४ तास', hi: '4 घंटे' },
+        name: {
+          en: 'Complete Blood Count (CBC)',
+          mr: 'कम्प्लीट ब्लड काउंट (CBC)',
+          hi: 'कम्प्लीट ब्लड काउंट (CBC)'
+        }
+      },
+      {
+        id: 4,
+        cat: 'pathology',
+        rate: 120,
+        time: { en: '2 Hours', mr: '२ तास', hi: '2 घंटे' },
+        name: {
+          en: 'Fasting Blood Sugar (FBS)',
+          mr: 'उपाशीपोटी रक्त शर्करा (FBS)',
+          hi: 'फास्टिंग ब्लड शुगर (FBS)'
+        }
+      },
+      {
+        id: 5,
+        cat: 'pathology',
+        rate: 450,
+        time: { en: 'Same Day', mr: 'त्याच दिवशी', hi: 'उसी दिन' },
+        name: {
+          en: 'HbA1c (3-Month Diabetes Test)',
+          mr: 'HbA1c (मधुमेह तपासणी)',
+          hi: 'HbA1c (3-माह शुगर जांच)'
+        }
+      },
+      {
+        id: 6,
+        cat: 'pathology',
+        rate: 650,
+        time: { en: 'Same Day', mr: 'त्याच दिवशी', hi: 'उसी दिन' },
+        name: {
+          en: 'Lipid Profile (Cholesterol)',
+          mr: 'लिपिड प्रोफाईल (कोलेस्ट्रॉल)',
+          hi: 'लिपिड प्रोफाइल (कोलेस्ट्रॉल)'
+        }
+      },
+      {
+        id: 7,
+        cat: 'pathology',
+        rate: 550,
+        time: { en: '6 Hours', mr: '६ तास', hi: '6 घंटे' },
+        name: {
+          en: 'Thyroid Profile (T3, T4, TSH)',
+          mr: 'थायरॉईड प्रोफाईल (T3, T4, TSH)',
+          hi: 'थायराइड प्रोफाइल (T3, T4, TSH)'
+        }
+      },
+      {
+        id: 8,
+        cat: 'pathology',
+        rate: 600,
+        time: { en: 'Same Day', mr: 'त्याच दिवशी', hi: 'उसी दिन' },
+        name: {
+          en: 'Liver Function Test (LFT)',
+          mr: 'लिव्हर फंक्शन टेस्ट (LFT)',
+          hi: 'लिवर फंक्शन टेस्ट (LFT)'
+        }
+      },
+      {
+        id: 9,
+        cat: 'pathology',
+        rate: 600,
+        time: { en: 'Same Day', mr: 'त्याच दिवशी', hi: 'उसी दिन' },
+        name: {
+          en: 'Kidney Function Test (KFT)',
+          mr: 'किडनी फंक्शन टेस्ट (KFT)',
+          hi: 'किडनी फंक्शन टेस्ट (KFT)'
+        }
+      },
+      {
+        id: 10,
+        cat: 'pathology',
+        rate: 900,
+        time: { en: '3 Hours', mr: '३ तास', hi: '3 घंटे' },
+        name: {
+          en: 'Dengue NS1 + IgG / IgM',
+          mr: 'डेंग्यू NS1 + IgG / IgM तपासणी',
+          hi: 'डेंगू NS1 + IgG / IgM जांच'
+        }
+      },
+      {
+        id: 11,
+        cat: 'pathology',
+        rate: 150,
+        time: { en: '2 Hours', mr: '२ तास', hi: '2 घंटे' },
+        name: {
+          en: 'Urine Routine & Microscopy',
+          mr: 'लघवीची नियमित तपासणी',
+          hi: 'यूरिन रूटीन जांच'
+        }
+      },
+      {
+        id: 12,
+        cat: 'imaging',
+        rate: 300,
+        time: { en: '15 Mins', mr: '१५ मिनिटे', hi: '15 मिनट' },
+        name: {
+          en: 'ECG (12-Lead Digital)',
+          mr: 'ईसीजी (१२-लीड डिजिटल)',
+          hi: 'ईसीजी (12-लीड डिजिटल)'
+        }
+      },
+      {
+        id: 13,
+        cat: 'imaging',
+        rate: 450,
+        time: { en: '30 Mins', mr: '३० मिनिटे', hi: '30 मिनट' },
+        name: {
+          en: 'Chest X-Ray (Digital)',
+          mr: 'छातीचा एक्स-रे (डिजिटल)',
+          hi: 'चेस्ट एक्स-रे (डिजिटल)'
+        }
+      },
+      {
+        id: 14,
+        cat: 'packages',
+        rate: 1999,
+        time: { en: 'Same Day', mr: 'त्याच दिवशी', hi: 'उसी दिन' },
+        name: {
+          en: 'Full Body Executive Checkup (65 Tests)',
+          mr: 'फुल बॉडी एक्झिक्युटिव्ह चेकअप (६५ चाचण्या)',
+          hi: 'फुल बॉडी एग्जीक्यूटिव चेकअप (65 जांच)'
+        }
+      }
+    ];
+
+    const categoryMap = {
+      all: { labelKey: 'catAll' },
+      consult: { labelKey: 'catConsult', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
+      pathology: { labelKey: 'catPathology', badgeClass: 'bg-teal-soft text-teal-dark border-teal/20' },
+      imaging: { labelKey: 'catImaging', badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      packages: { labelKey: 'catPackages', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+    };
+
+    // 4. URL Parameter Reader
+    function loadClinicFromURL() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('name')) clinicData.name = params.get('name').trim();
+        if (params.get('city')) clinicData.city = params.get('city').trim();
+        if (params.get('phone')) {
+          const cleanPhone = params.get('phone').replace(/\D/g, '');
+          if (cleanPhone.length >= 10) clinicData.phone = cleanPhone.slice(-10);
+        }
+      } catch (err) {
+        console.error('URL param parse error:', err);
+      }
+      applyClinicDataToDOM();
+    }
+
+    // 5. Update Every Occurrence of Clinic Info
+    function applyClinicDataToDOM() {
+      const cleanPhone = clinicData.phone.replace(/\D/g, '').slice(-10) || '9876543210';
+      const waBase = `https://wa.me/91${cleanPhone}?text=`;
+      const defaultMsg = encodeURIComponent(`Hello ${clinicData.name}, I would like to book an appointment / lab test.`);
+      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinicData.name + ' ' + clinicData.city)}`;
+
+      document.getElementById('page-title').textContent = `${clinicData.name} | Official 3-Language Rate Card`;
+
+      document.querySelectorAll('.clinic-name-text').forEach(el => el.textContent = clinicData.name);
+      document.querySelectorAll('.clinic-city-text').forEach(el => el.textContent = clinicData.city);
+      document.querySelectorAll('.clinic-phone-text').forEach(el => el.textContent = cleanPhone);
+
+      document.querySelectorAll('.clinic-tel-link').forEach(el => el.href = `tel:+91${cleanPhone}`);
+      document.querySelectorAll('.clinic-wa-link').forEach(el => el.href = waBase + defaultMsg);
+      document.querySelectorAll('.clinic-map-link').forEach(el => el.href = mapUrl);
+
+      // Sync Drawer Inputs
+      document.getElementById('input-clinic-name').value = clinicData.name;
+      document.getElementById('input-clinic-city').value = clinicData.city;
+      document.getElementById('input-clinic-phone').value = cleanPhone;
+      updateGeneratedLinkPreview();
+    }
+
+    // 6. Language Switcher
+    function setLanguage(lang) {
+      currentLang = lang;
+      const dict = i18n[lang] || i18n.en;
+
+      // Highlight active language buttons
+      document.querySelectorAll('[data-lang-btn]').forEach(btn => {
+        const isActive = btn.getAttribute('data-lang-btn') === lang;
+        if (isActive) {
+          btn.classList.add('bg-teal', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:text-navy');
+        } else {
+          btn.classList.remove('bg-teal', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:text-navy');
+        }
+      });
+
+      // Translate static text nodes
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      // Translate placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      renderCategoryFilters();
+      renderRateCard();
+    }
+
+    // 7. Render Category Filter Pills
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      const dict = i18n[currentLang];
+      const cats = ['all', 'consult', 'pathology', 'imaging', 'packages'];
+
+      container.innerHTML = cats.map(cat => {
+        const isActive = currentCategory === cat;
+        const label = dict[categoryMap[cat].labelKey];
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat}')"
+            class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+              isActive
+                ? 'bg-navy text-white border-navy shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-teal hover:text-teal'
+            }"
+          >${label}</button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategoryFilters();
+      renderRateCard();
+    }
+
+    // 8. Render Rate Card Table & Mobile Cards
+    function renderRateCard() {
+      const query = (document.getElementById('rate-search').value || '').trim().toLowerCase();
+      const dict = i18n[currentLang];
+      const cleanPhone = clinicData.phone.replace(/\D/g, '').slice(-10) || '9876543210';
+
+      const filtered = rateCardItems.filter(item => {
+        const matchCat = currentCategory === 'all' || item.cat === currentCategory;
+        const searchTarget = `${item.name.en} ${item.name.mr} ${item.name.hi}`.toLowerCase();
+        const matchQuery = !query || searchTarget.includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const tbody = document.getElementById('rate-table-body');
+      const mobileList = document.getElementById('rate-mobile-list');
+      const emptyState = document.getElementById('rate-empty-state');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(item => {
+        const testName = item.name[currentLang];
+        const catMeta = categoryMap[item.cat];
+        const catLabel = dict[catMeta.labelKey];
+        const waMsg = encodeURIComponent(`Hello ${clinicData.name}, I want to book: ${item.name.en} (₹${item.rate}).`);
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-4 px-6 font-semibold text-navy">${testName}</td>
+            <td class="py-4 px-6">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${catMeta.badgeClass}">
+                ${catLabel}
+              </span>
+            </td>
+            <td class="py-4 px-6 text-slate-600 text-xs font-medium">${item.time[currentLang]}</td>
+            <td class="py-4 px-6 text-right font-extrabold text-navy text-base tabular-nums">₹${item.rate.toLocaleString('en-IN')}</td>
+            <td class="py-4 px-6 text-right">
+              <a
+                href="https://wa.me/91${cleanPhone}?text=${waMsg}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-bold transition-colors"
+              >
+                ${dict.btnBook} →
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = filtered.map(item => {
+        const testName = item.name[currentLang];
+        const catMeta = categoryMap[item.cat];
+        const catLabel = dict[catMeta.labelKey];
+        const waMsg = encodeURIComponent(`Hello ${clinicData.name}, I want to book: ${item.name.en} (₹${item.rate}).`);
+
+        return `
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1.5">
+              <div class="font-bold text-navy text-sm leading-snug">${testName}</div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full font-semibold border ${catMeta.badgeClass}">${catLabel}</span>
+                <span class="text-slate-500 font-medium">⏱ ${item.time[currentLang]}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0 space-y-1.5">
+              <div class="font-extrabold text-navy text-base tabular-nums">₹${item.rate.toLocaleString('en-IN')}</div>
+              <a
+                href="https://wa.me/91${cleanPhone}?text=${waMsg}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+              >${dict.btnBook}</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 9. Demo Builder Drawer Logic
+    function toggleDemoDrawer(open) {
+      const drawer = document.getElementById('demo-drawer');
+      const backdrop = document.getElementById('demo-drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('-translate-x-full');
+        updateGeneratedLinkPreview();
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('-translate-x-full');
+      }
+    }
+
+    function buildPersonalizedUrl() {
+      const name = document.getElementById('input-clinic-name').value.trim() || 'Shree Sai Diagnostics & Clinic';
+      const city = document.getElementById('input-clinic-city').value.trim() || 'Kothrud, Pune';
+      const phone = document.getElementById('input-clinic-phone').value.replace(/\D/g, '').slice(-10) || '9876543210';
+
+      const base = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams({ name, city, phone });
+      return { url: `${base}?${params.toString()}`, name, city, phone };
+    }
+
+    function updateGeneratedLinkPreview() {
+      const { url } = buildPersonalizedUrl();
+      document.getElementById('generated-link-preview').textContent = url;
+    }
+
+    // Live preview updates as seller types
+    ['input-clinic-name', 'input-clinic-city', 'input-clinic-phone'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateGeneratedLinkPreview);
+    });
+
+    function copyTextToClipboard(text) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.style.position = 'fixed';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function applyAndCopyDemo() {
+      const { url, name, city, phone } = buildPersonalizedUrl();
+      clinicData = { name, city, phone };
+      applyClinicDataToDOM();
+      renderRateCard();
+
+      // Update browser address bar without full reload
+      try {
+        window.history.replaceState({}, '', url);
+      } catch (e) {}
+
+      copyTextToClipboard(url);
+      showToast('Link Copied! Ready to send on WhatsApp');
+      toggleDemoDrawer(false);
+    }
+
+    function shareDemoOnWhatsApp() {
+      const { url, name, city, phone } = buildPersonalizedUrl();
+      clinicData = { name, city, phone };
+      applyClinicDataToDOM();
+      renderRateCard();
+
+      const msg = encodeURIComponent(
+        `नमस्ते! *Quantum Digital Solutions* ने *${name} (${city})* साठी 3-Language (मराठी | हिंदी | English) Medical Website चा FREE Demo तयार केला आहे.\n\nयेथे पहा: ${url}\n\nकसा वाटला ते नक्की कळवा!`
+      );
+      window.open(`https://wa.me/91${phone}?text=${msg}`, '_blank');
+    }
+
+    // 10. Initialize on Load
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+      loadClinicFromURL();
+      setLanguage('en');
+    });
+  </script>
+</body>
+</html>

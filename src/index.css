@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0b5cd6;
+  --color-brand-dark: #0847a8;
+  --color-brand-soft: #eff6ff;
+  --color-teal-accent: #0d9488;
+  --color-teal-soft: #f0fdfa;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-surface: #f4f8fc;
+  --color-wa-green: #16a34a;
+  --color-wa-green-dark: #15803d;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-devanagari: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  body.lang-mr,
+  body.lang-hi {
+    font-family: var(--font-devanagari);
+  }
+
+  body.lang-mr h1,
+  body.lang-mr h2,
+  body.lang-mr h3,
+  body.lang-hi h1,
+  body.lang-hi h2,
+  body.lang-hi h3 {
+    font-family: var(--font-devanagari);
+    letter-spacing: 0;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Smooth entrance for hero */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise-1 {
+  animation: heroFadeUp 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-rise-2 {
+  animation: heroFadeUp 520ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+.hero-rise-3 {
+  animation: heroFadeUp 560ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+.hero-rise-4 {
+  animation: heroFadeUp 600ms cubic-bezier(0.16, 1, 0.3, 1) 170ms both;
+}
+
+/* Crisp language switch transition */
+@keyframes langFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lang-transition {
+  animation: langFadeSlide 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Smooth scroll reveals */
+.reveal-base {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Slide-up tray animation */
+@keyframes slideUpTray {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tray-in {
+  animation: slideUpTray 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hero-rise-1,
+  .hero-rise-2,
+  .hero-rise-3,
+  .hero-rise-4,
+  .lang-transition,
+  .animate-tray-in {
+    animation: none;
+  }
+}
+
+/* Crisp scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f4f8fc;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0b5cd6;
+}
+
+/* Reception-desk A4 PDF / Print Rate Card styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  #rate-card {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #rate-card-shell {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    border-radius: 4px !important;
+  }
+
+  .print-desktop-table {
+    display: block !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th,
+  td {
+    padding: 7px 10px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+}
+
+.print-only {
+  display: none;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Maharashtra 3-Language Clinic & Lab Showcase",
+  "description": "Flagship Maharashtra Clinical Establishments Bill (2026) compliant healthcare website demo featuring instant Marathi, Hindi, and English translation, interactive rate card with PDF print, personalized client URLs, and a zero-database admin drawer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
