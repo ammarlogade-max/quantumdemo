@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -6,9 +6,11 @@ import {
   Check,
   Clock,
   FileUp,
+  Home,
   LayoutGrid,
   List,
   MessageCircle,
+  PackageCheck,
   Plus,
   Printer,
   ScanHeart,
@@ -17,9 +19,17 @@ import {
   ShieldCheck,
   ShoppingBag,
   Stethoscope,
+  Syringe,
+  TestTube2,
   X,
 } from 'lucide-react';
-import { ClinicConfig, Language, RateCategory, RateItem } from '../types/clinic';
+import {
+  ClinicConfig,
+  EstablishmentType,
+  Language,
+  RateCategory,
+  RateItem,
+} from '../types/clinic';
 import { TranslationDict } from '../data/translations';
 import {
   buildWhatsAppBookingUrl,
@@ -44,19 +54,31 @@ interface RateCardSectionProps {
   onQueryChange: (q: string) => void;
 }
 
-const CATEGORIES: Array<'all' | RateCategory> = [
-  'all',
-  'rooms',
-  'consult',
-  'procedures',
-  'diagnostics',
-];
+const CATEGORIES_BY_TYPE: Record<EstablishmentType, Array<'all' | RateCategory>> = {
+  hospital: ['all', 'rooms', 'consult', 'procedures', 'diagnostics'],
+  clinic: ['all', 'consult', 'procedures', 'diagnostics', 'rooms'],
+  lab: ['all', 'consult', 'procedures', 'diagnostics', 'rooms'],
+};
 
-const CATEGORY_ICONS: Record<RateCategory, typeof BedDouble> = {
-  rooms: BedDouble,
-  consult: Stethoscope,
-  procedures: Activity,
-  diagnostics: ScanHeart,
+const CATEGORY_ICONS_BY_TYPE: Record<EstablishmentType, Record<RateCategory, typeof BedDouble>> = {
+  hospital: {
+    rooms: BedDouble,
+    consult: Stethoscope,
+    procedures: Activity,
+    diagnostics: ScanHeart,
+  },
+  clinic: {
+    consult: Stethoscope,
+    procedures: Syringe,
+    diagnostics: Activity,
+    rooms: BedDouble,
+  },
+  lab: {
+    consult: TestTube2,
+    procedures: PackageCheck,
+    diagnostics: Activity,
+    rooms: Home,
+  },
 };
 
 const LANG_BUTTONS: Array<{ code: Language; label: string }> = [
@@ -65,47 +87,124 @@ const LANG_BUTTONS: Array<{ code: Language; label: string }> = [
   { code: 'hi', label: 'हिन्दी' },
 ];
 
-const POPULAR_IDS = new Set([
-  'room-private-deluxe',
-  'room-icu',
-  'consult-specialist',
-  'proc-normal-delivery',
-]);
+const POPULAR_IDS_BY_TYPE: Record<EstablishmentType, Set<string>> = {
+  hospital: new Set([
+    'room-private-deluxe',
+    'room-icu',
+    'consult-specialist',
+    'proc-normal-delivery',
+  ]),
+  clinic: new Set([
+    'clinic-consult-gp',
+    'clinic-consult-home',
+    'clinic-proc-nebulization',
+    'clinic-diag-ecg',
+  ]),
+  lab: new Set([
+    'lab-cbc',
+    'lab-pkg-basic',
+    'lab-pkg-senior',
+    'lab-home-pickup',
+  ]),
+};
 
-const RATE_UI: Record<
-  Language,
-  {
-    cashlessYes: string;
-    directPay: string;
-    perDay: string;
-    rxTitle: string;
-    rxSub: string;
-    rxBtn: string;
-  }
-> = {
-  en: {
-    cashlessYes: 'Cashless TPA Eligible',
-    directPay: 'OPD / Direct Billing',
-    perDay: '/day',
-    rxTitle: 'Need a planned surgery or IPD estimate?',
-    rxSub: "Send your doctor's admission advice on WhatsApp — our TPA desk replies with a written room & package quote.",
-    rxBtn: 'Share Admission Note',
+interface RateUiStrings {
+  cashlessYes: string;
+  directPay: string;
+  perDay: string;
+  rxTitle: string;
+  rxSub: string;
+  rxBtn: string;
+  helplineLabel: string;
+}
+
+const RATE_UI_BY_TYPE: Record<EstablishmentType, Record<Language, RateUiStrings>> = {
+  hospital: {
+    en: {
+      cashlessYes: 'Cashless TPA Eligible',
+      directPay: 'OPD / Direct Billing',
+      perDay: '/day',
+      rxTitle: 'Need a planned surgery or IPD estimate?',
+      rxSub: "Send your doctor's admission advice on WhatsApp — our TPA desk replies with a written room & package quote.",
+      rxBtn: 'Share Admission Note',
+      helplineLabel: '24×7 Helpline',
+    },
+    mr: {
+      cashlessYes: 'कॅशलेस TPA पात्र',
+      directPay: 'ओपीडी / थेट बिलिंग',
+      perDay: '/दिन',
+      rxTitle: 'शस्त्रक्रिया किंवा ॲडमिशनचा अंदाजे खर्च हवा का?',
+      rxSub: 'डॉक्टरांची ॲडमिशन चिठ्ठी व्हॉट्सॲपवर पाठवा — आमचा TPA डेस्क रूम व पॅकेजचा लेखी अंदाज देईल.',
+      rxBtn: 'ॲडमिशन नोट पाठवा',
+      helplineLabel: '२४×७ हेल्पलाईन',
+    },
+    hi: {
+      cashlessYes: 'कैशलेस TPA पात्र',
+      directPay: 'ओपीडी / डायरेक्ट बिलिंग',
+      perDay: '/दिन',
+      rxTitle: 'क्या सर्जरी या भर्ती का अनुमानित खर्च चाहिए?',
+      rxSub: 'डॉक्टर की भर्ती सलाह व्हाट्सएप पर भेजें — हमारा TPA डेस्क रूम और पैकेज का लिखित अनुमान देगा।',
+      rxBtn: 'एडमिशन नोट भेजें',
+      helplineLabel: '24×7 हेल्पलाइन',
+    },
   },
-  mr: {
-    cashlessYes: 'कॅशलेस TPA पात्र',
-    directPay: 'ओपीडी / थेट बिलिंग',
-    perDay: '/दिन',
-    rxTitle: 'शस्त्रक्रिया किंवा ॲडमिशनचा अंदाजे खर्च हवा का?',
-    rxSub: 'डॉक्टरांची ॲडमिशन चिठ्ठी व्हॉट्सॲपवर पाठवा — आमचा TPA डेस्क रूम व पॅकेजचा लेखी अंदाज देईल.',
-    rxBtn: 'ॲडमिशन नोट पाठवा',
+  clinic: {
+    en: {
+      cashlessYes: 'Home Visit Available',
+      directPay: 'Direct Clinic Fee',
+      perDay: '/day',
+      rxTitle: 'Need a follow-up review or senior home visit?',
+      rxSub: 'Share your previous prescription or symptoms on WhatsApp — our clinic desk confirms the next available slot.',
+      rxBtn: 'Share Prescription',
+      helplineLabel: 'Clinic Reception',
+    },
+    mr: {
+      cashlessYes: 'होम व्हिजिट उपलब्ध',
+      directPay: 'थेट क्लिनिक फी',
+      perDay: '/दिन',
+      rxTitle: 'फॉलो-अप तपासणी किंवा ज्येष्ठांसाठी होम व्हिजिट हवी का?',
+      rxSub: 'मागील प्रिस्क्रिप्शन किंवा त्रासाची माहिती व्हॉट्सॲपवर पाठवा — आम्ही उपलब्ध वेळ त्वरित कळवू.',
+      rxBtn: 'प्रिस्क्रिप्शन पाठवा',
+      helplineLabel: 'क्लिनिक रिसेप्शन',
+    },
+    hi: {
+      cashlessYes: 'होम विज़िट उपलब्ध',
+      directPay: 'सीधे क्लिनिक शुल्क',
+      perDay: '/दिन',
+      rxTitle: 'क्या फॉलो-अप जांच या बुज़ुर्ग होम विज़िट चाहिए?',
+      rxSub: 'पिछला प्रिस्क्रिप्शन या लक्षण व्हाट्सएप पर भेजें — हमारा क्लिनिक डेस्क तुरंत स्लॉट कन्फर्म करेगा।',
+      rxBtn: 'प्रिस्क्रिप्शन भेजें',
+      helplineLabel: 'क्लिनिक रिसेप्शन',
+    },
   },
-  hi: {
-    cashlessYes: 'कैशलेस TPA पात्र',
-    directPay: 'ओपीडी / डायरेक्ट बिलिंग',
-    perDay: '/दिन',
-    rxTitle: 'क्या सर्जरी या भर्ती का अनुमानित खर्च चाहिए?',
-    rxSub: 'डॉक्टर की भर्ती सलाह व्हाट्सएप पर भेजें — हमारा TPA डेस्क रूम और पैकेज का लिखित अनुमान देगा।',
-    rxBtn: 'एडमिशन नोट भेजें',
+  lab: {
+    en: {
+      cashlessYes: 'Home Collection Available',
+      directPay: 'Walk-In / Express Lab',
+      perDay: '/day',
+      rxTitle: "Have a doctor's blood test prescription?",
+      rxSub: 'Upload or send a photo on WhatsApp — we reply with exact test rates, fasting advice, and morning home pickup slots.',
+      rxBtn: 'Send Prescription Photo',
+      helplineLabel: 'Lab Helpline',
+    },
+    mr: {
+      cashlessYes: 'होम कलेक्शन उपलब्ध',
+      directPay: 'लॅबमध्ये तपासणी',
+      perDay: '/दिन',
+      rxTitle: 'डॉक्टरांची रक्त तपासणीची चिठ्ठी (Prescription) आहे का?',
+      rxSub: 'चिठ्ठीचा फोटो व्हॉट्सॲपवर पाठवा — आम्ही नेमके दर, उपाशीपोटीच्या सूचना व सकाळचा होम कलेक्शन स्लॉट कळवू.',
+      rxBtn: 'चिठ्ठीचा फोटो पाठवा',
+      helplineLabel: 'लॅब हेल्पलाईन',
+    },
+    hi: {
+      cashlessYes: 'होम कलेक्शन उपलब्ध',
+      directPay: 'लैब में जांच',
+      perDay: '/दिन',
+      rxTitle: 'क्या डॉक्टर की ब्लड टेस्ट पर्ची (Prescription) है?',
+      rxSub: 'पर्ची की फोटो व्हाट्सएप पर भेजें — हम सटीक शुल्क, फास्टिंग सलाह व सुबह का होम कलेक्शन स्लॉट बताएंगे।',
+      rxBtn: 'पर्ची की फोटो भेजें',
+      helplineLabel: 'लैब हेल्पलाइन',
+    },
   },
 };
 
@@ -124,7 +223,14 @@ export function RateCardSection({
   const [activeCategory, setActiveCategory] = useState<'all' | RateCategory>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
-  const ui = RATE_UI[lang];
+  useEffect(() => {
+    setActiveCategory('all');
+  }, [config.type]);
+
+  const categories = CATEGORIES_BY_TYPE[config.type];
+  const categoryIcons = CATEGORY_ICONS_BY_TYPE[config.type];
+  const popularIds = POPULAR_IDS_BY_TYPE[config.type];
+  const ui = RATE_UI_BY_TYPE[config.type][lang];
   const filtered = filterRateItems(items, activeCategory, query);
   const { count: selectedCount, total: selectedTotal, selectedItems } =
     calculateShortlistTotal(items, shortlistIds);
@@ -151,7 +257,7 @@ export function RateCardSection({
               <h1 className="font-display text-2xl font-bold text-[#0F172A]">{config.name}</h1>
               <p className="text-sm text-slate-700 mt-0.5">{config.address}</p>
               <p className="text-xs text-slate-600 mt-1">
-                {config.doctorName} · {config.doctorQualification} · 24×7 Helpline: +91 {config.phone}
+                {config.doctorName} · {config.doctorQualification} · {ui.helplineLabel}: +91 {config.phone}
               </p>
             </div>
             <div className="text-right text-xs text-slate-600 shrink-0">
@@ -292,9 +398,9 @@ export function RateCardSection({
           <div
             className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar border-t border-slate-100"
             role="group"
-            aria-label="Filter hospital tariffs by department"
+            aria-label="Filter rates by category"
           >
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const active = activeCategory === cat;
               return (
                 <button
@@ -320,7 +426,11 @@ export function RateCardSection({
         </div>
 
         {/* Main Tariff Content */}
-        <div id="rate-card-shell" key={`${lang}-${viewMode}`} className="lang-transition">
+        <div
+          id="rate-card-shell"
+          key={`${config.type}-${lang}-${viewMode}`}
+          className="lang-transition"
+        >
           {filtered.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-xl py-16 px-6 text-center space-y-3">
               <div className="w-11 h-11 mx-auto rounded-lg bg-[#EFF6FF] text-[#0B5CD6] flex items-center justify-center">
@@ -348,8 +458,8 @@ export function RateCardSection({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 no-print">
                   {filtered.map((item) => {
                     const isAdded = shortlistIds.includes(item.id);
-                    const isPopular = POPULAR_IDS.has(item.id);
-                    const Icon = CATEGORY_ICONS[item.category] || BedDouble;
+                    const isPopular = popularIds.has(item.id);
+                    const Icon = categoryIcons[item.category] || BedDouble;
                     const waUrl = buildWhatsAppBookingUrl(config, item.name.en, item.rate);
 
                     return (
@@ -367,9 +477,11 @@ export function RateCardSection({
                               className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                                 item.category === 'rooms'
                                   ? 'bg-teal-50 text-[#0D9488]'
-                                  : item.category === 'procedures'
+                                  : item.category === 'procedures' && config.type === 'hospital'
                                     ? 'bg-rose-50 text-[#DC2626]'
-                                    : 'bg-[#EFF6FF] text-[#0B5CD6]'
+                                    : item.category === 'procedures'
+                                      ? 'bg-emerald-50 text-[#059669]'
+                                      : 'bg-[#EFF6FF] text-[#0B5CD6]'
                               }`}
                             >
                               <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
@@ -599,7 +711,13 @@ export function RateCardSection({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
             {t.moreTestsList.map((deptName) => {
-              const waUrl = buildWhatsAppBookingUrl(config, `${deptName} OPD Consultation`);
+              const inquirySubject =
+                config.type === 'lab'
+                  ? `${deptName} Blood Test`
+                  : config.type === 'clinic'
+                    ? `${deptName} Consultation`
+                    : `${deptName} OPD Consultation`;
+              const waUrl = buildWhatsAppBookingUrl(config, inquirySubject);
               return (
                 <a
                   key={deptName}

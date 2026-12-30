@@ -18,6 +18,30 @@ export const DEFAULT_CLINIC_CONFIG: ClinicConfig = {
   doctorExperience: '18+ Years',
 };
 
+export const PRESET_CONFIGS: Record<EstablishmentType, ClinicConfig> = {
+  hospital: DEFAULT_CLINIC_CONFIG,
+  clinic: {
+    name: 'Arogya Family Clinic & Polyclinic',
+    type: 'clinic',
+    city: 'Baner, Pune',
+    address: 'Shop No. 4, Ground Floor, High Street Lane, Baner, Pune 411045',
+    phone: '9876543210',
+    doctorName: 'Dr. Samir Kulkarni',
+    doctorQualification: 'MBBS, MD (Internal Medicine)',
+    doctorExperience: '18+ Years',
+  },
+  lab: {
+    name: 'LifeLine Diagnostic & Pathology Lab',
+    type: 'lab',
+    city: 'Neral, Raigad',
+    address: 'Near Shivaji Chowk, Station Road, Neral, Raigad 410101',
+    phone: '9876543210',
+    doctorName: 'Dr. Amit Patil',
+    doctorQualification: 'MBBS, MD (Pathology)',
+    doctorExperience: '15+ Years',
+  },
+};
+
 export const ESTABLISHMENT_MEDIA: Record<
   EstablishmentType,
   { hero: string; secondary: string; heroAlt: string }
@@ -34,7 +58,7 @@ export const ESTABLISHMENT_MEDIA: Record<
   },
   lab: {
     hero: '/src/assets/images/pathology_lab_action_1798616820899.jpg',
-    secondary: '/src/assets/images/ecg_imaging_suite_1798616821188.jpg',
+    secondary: '/src/assets/images/home_sample_clean_1798618558046.jpg',
     heroAlt: 'Lab technician loading blood sample tubes into an automated pathology analyzer',
   },
 };
@@ -48,6 +72,39 @@ export const GALLERY_MEDIA = {
   familyCare: '/src/assets/images/doctor_family_care_1798616822435.jpg',
   doctorMale: '/src/assets/images/doctor_male_1798615687881.jpg',
   doctorFemale: '/src/assets/images/doctor_female_1798615688198.jpg',
+  clinicExam: '/src/assets/images/clinic_exam_action_1798616820717.jpg',
+  clinicConsult: '/src/assets/images/facility_consult_1798615687340.jpg',
+  clinicHero: '/src/assets/images/hero_clinic_1798615686944.jpg',
+  labAction: '/src/assets/images/pathology_lab_action_1798616820899.jpg',
+  labHero: '/src/assets/images/hero_lab_1798615687224.jpg',
+  homeSample: '/src/assets/images/home_sample_clean_1798618558046.jpg',
+};
+
+export const ESTABLISHMENT_GALLERY_MEDIA: Record<
+  EstablishmentType,
+  { icuCare: string; modularOt: string; privateRoom: string; ecgSuite: string; showcase: string }
+> = {
+  hospital: {
+    icuCare: GALLERY_MEDIA.icuCare,
+    modularOt: GALLERY_MEDIA.modularOt,
+    privateRoom: GALLERY_MEDIA.privateRoom,
+    ecgSuite: GALLERY_MEDIA.ecgSuite,
+    showcase: GALLERY_MEDIA.privateRoom,
+  },
+  clinic: {
+    icuCare: GALLERY_MEDIA.clinicConsult,
+    modularOt: GALLERY_MEDIA.clinicHero,
+    privateRoom: GALLERY_MEDIA.familyCare,
+    ecgSuite: GALLERY_MEDIA.ecgSuite,
+    showcase: GALLERY_MEDIA.clinicExam,
+  },
+  lab: {
+    icuCare: GALLERY_MEDIA.labAction,
+    modularOt: GALLERY_MEDIA.labHero,
+    privateRoom: GALLERY_MEDIA.homeSample,
+    ecgSuite: GALLERY_MEDIA.ecgSuite,
+    showcase: GALLERY_MEDIA.homeSample,
+  },
 };
 
 export interface LiveClinicStatus {
@@ -104,13 +161,25 @@ export function buildWhatsAppShortlistUrl(
       `${idx + 1}. ${item.name.en} — ${formatINR(item.rate)}${item.isPerDay ? '/day' : ''}`
   );
   const total = selectedItems.reduce((sum, it) => sum + it.rate, 0);
+  const closing =
+    config.type === 'lab'
+      ? 'Please confirm fasting instructions and home collection slot.'
+      : config.type === 'clinic'
+        ? 'Please confirm available OPD appointment slot.'
+        : 'Please confirm room/OPD availability and cashless TPA eligibility.';
+  const heading =
+    config.type === 'lab'
+      ? `Hello ${config.name} (${config.city}), I would like to book these lab tests:`
+      : config.type === 'clinic'
+        ? `Hello ${config.name} (${config.city}), I would like to book these clinic services:`
+        : `Hello ${config.name} (${config.city}), I would like a tariff estimate / booking for:`;
   const message = [
-    `Hello ${config.name} (${config.city}), I would like a tariff estimate / booking for:`,
+    heading,
     '',
     ...lines,
     '',
     `Estimated Base Total: ${formatINR(total)}`,
-    'Please confirm room/OPD availability and cashless TPA eligibility.',
+    closing,
   ].join('\n');
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
@@ -126,13 +195,13 @@ export function buildWhatsAppQuickBookUrl(
 ): string {
   const phone = sanitizePhone(config.phone);
   const message = [
-    `Hello ${config.name} (${config.city}), New Hospital Appointment Request:`,
+    `Hello ${config.name} (${config.city}), New Appointment Request:`,
     `• Patient: ${payload.patientName.trim()}`,
     `• Contact: +91 ${sanitizePhone(payload.patientPhone)}`,
-    `• Department / Service: ${payload.service}`,
+    `• Service: ${payload.service}`,
     `• Preferred Slot: ${payload.slot}`,
     '',
-    'Please confirm my OPD token / admission inquiry.',
+    'Please confirm availability.',
   ].join('\n');
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
@@ -143,21 +212,44 @@ export function buildWhatsAppReportUrl(
 ): string {
   const phone = sanitizePhone(config.phone);
   const cleanId = (patientId || '').trim();
+  const docType =
+    config.type === 'lab'
+      ? 'digital PDF lab report'
+      : config.type === 'clinic'
+        ? 'digital prescription / visit summary'
+        : 'digital PDF lab report / discharge summary';
+  const idLabel =
+    config.type === 'lab'
+      ? 'Patient / Sample ID'
+      : config.type === 'clinic'
+        ? 'OPD ID'
+        : 'UHID / Patient ID';
   const message = cleanId
-    ? `Hello ${config.name} (${config.city}), please share my digital PDF lab report / discharge summary for UHID / Patient ID: ${cleanId}.`
-    : `Hello ${config.name} (${config.city}), I would like to request my digital PDF report or discharge summary on WhatsApp.`;
+    ? `Hello ${config.name} (${config.city}), please share my ${docType} for ${idLabel}: ${cleanId}.`
+    : `Hello ${config.name} (${config.city}), I would like to request my ${docType} on WhatsApp.`;
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildWhatsAppAdmissionUrl(
   config: ClinicConfig,
-  roomType?: string
+  selection?: string
 ): string {
   const phone = sanitizePhone(config.phone);
-  const cleanRoom = (roomType || '').trim();
-  const message = cleanRoom
-    ? `Hello ${config.name} (${config.city}), I would like to inquire about bed availability, estimated charges, and cashless TPA pre-authorization for: ${cleanRoom}.`
-    : `Hello ${config.name} (${config.city}), I would like to inquire about inpatient admission, room availability, and cashless insurance (TPA) process.`;
+  const cleanSel = (selection || '').trim();
+  let message: string;
+  if (config.type === 'lab') {
+    message = cleanSel
+      ? `Hello ${config.name} (${config.city}), I would like to book Home Sample Collection for preferred slot: ${cleanSel}. Please confirm technician availability.`
+      : `Hello ${config.name} (${config.city}), I would like to book doorstep Home Sample Collection. Please share available morning slots.`;
+  } else if (config.type === 'clinic') {
+    message = cleanSel
+      ? `Hello ${config.name} (${config.city}), I would like to book a clinic appointment for: ${cleanSel}. Please confirm timing and fee.`
+      : `Hello ${config.name} (${config.city}), I would like to book a consultation / home visit. Please confirm available slots.`;
+  } else {
+    message = cleanSel
+      ? `Hello ${config.name} (${config.city}), I would like to inquire about bed availability, estimated charges, and cashless TPA pre-authorization for: ${cleanSel}.`
+      : `Hello ${config.name} (${config.city}), I would like to inquire about inpatient admission, room availability, and cashless insurance (TPA) process.`;
+  }
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -169,7 +261,12 @@ export function buildWhatsAppEmergencyUrl(config: ClinicConfig): string {
 
 export function buildWhatsAppPrescriptionUrl(config: ClinicConfig): string {
   const phone = sanitizePhone(config.phone);
-  const message = `Hello ${config.name} (${config.city}), I have an admission note / doctor's advice to share. Please confirm the estimated hospital package and cashless TPA eligibility.`;
+  const message =
+    config.type === 'lab'
+      ? `Hello ${config.name} (${config.city}), I have a doctor's blood test prescription to share. Please confirm the total cost and morning home collection slot.`
+      : config.type === 'clinic'
+        ? `Hello ${config.name} (${config.city}), I would like to share my previous prescription / reports and book a follow-up visit.`
+        : `Hello ${config.name} (${config.city}), I have an admission note / doctor's advice to share. Please confirm the estimated hospital package and cashless TPA eligibility.`;
   return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -487,15 +584,20 @@ export function parseClinicParams(search: string): {
     name || city || address || phoneRaw || typeRaw || doc || qual || encodedTariffs
   );
 
+  const resolvedType: EstablishmentType = typeRaw
+    ? normalizeEstablishmentType(typeRaw)
+    : DEFAULT_CLINIC_CONFIG.type;
+  const preset = PRESET_CONFIGS[resolvedType];
+
   const config: ClinicConfig = {
-    name: name || DEFAULT_CLINIC_CONFIG.name,
-    type: typeRaw ? normalizeEstablishmentType(typeRaw) : DEFAULT_CLINIC_CONFIG.type,
-    city: city || DEFAULT_CLINIC_CONFIG.city,
-    address: address || (city ? `Main Road, ${city}` : DEFAULT_CLINIC_CONFIG.address),
-    phone: phoneRaw ? sanitizePhone(phoneRaw) : DEFAULT_CLINIC_CONFIG.phone,
-    doctorName: doc || DEFAULT_CLINIC_CONFIG.doctorName,
-    doctorQualification: qual || DEFAULT_CLINIC_CONFIG.doctorQualification,
-    doctorExperience: DEFAULT_CLINIC_CONFIG.doctorExperience,
+    name: name || preset.name,
+    type: resolvedType,
+    city: city || preset.city,
+    address: address || (city ? `Main Road, ${city}` : preset.address),
+    phone: phoneRaw ? sanitizePhone(phoneRaw) : preset.phone,
+    doctorName: doc || preset.doctorName,
+    doctorQualification: qual || preset.doctorQualification,
+    doctorExperience: preset.doctorExperience,
   };
 
   const previewParam = params.get('preview')?.trim().toLowerCase();
@@ -524,10 +626,11 @@ export function buildClientUrl(
   config: ClinicConfig,
   options?: { clientPreview?: boolean; lang?: Language; encodedTariffs?: string }
 ): string {
+  const preset = PRESET_CONFIGS[config.type] || DEFAULT_CLINIC_CONFIG;
   const cleanBase = baseUrl.split('?')[0];
   const params = new URLSearchParams();
-  params.set('name', config.name.trim() || DEFAULT_CLINIC_CONFIG.name);
-  params.set('city', config.city.trim() || DEFAULT_CLINIC_CONFIG.city);
+  params.set('name', config.name.trim() || preset.name);
+  params.set('city', config.city.trim() || preset.city);
   params.set('phone', sanitizePhone(config.phone));
   params.set('type', config.type);
   if (config.doctorName.trim()) {
@@ -535,11 +638,11 @@ export function buildClientUrl(
   }
   if (
     config.doctorQualification.trim() &&
-    config.doctorQualification !== DEFAULT_CLINIC_CONFIG.doctorQualification
+    config.doctorQualification !== preset.doctorQualification
   ) {
     params.set('qual', config.doctorQualification.trim());
   }
-  if (config.address.trim() && config.address !== DEFAULT_CLINIC_CONFIG.address) {
+  if (config.address.trim() && config.address !== preset.address) {
     params.set('address', config.address.trim());
   }
   if (options?.lang && options.lang !== 'en') {
@@ -591,12 +694,20 @@ export function buildWhatsAppBookingUrl(
   price?: number
 ): string {
   const phone = sanitizePhone(config.phone);
-  const message = serviceName
-    ? `Hello ${config.name} (${config.city}), I would like to book / inquire about: ${serviceName}${
+  if (serviceName) {
+    return `https://wa.me/91${phone}?text=${encodeURIComponent(
+      `Hello ${config.name} (${config.city}), I would like to book / inquire about: ${serviceName}${
         price !== undefined ? ` (${formatINR(price)})` : ''
       }. Please share available slots and details.`
-    : `Hello ${config.name} (${config.city}), I would like to book a Specialist OPD appointment / check room availability. Please share timings.`;
-  return `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
+    )}`;
+  }
+  const fallbackMsg =
+    config.type === 'lab'
+      ? `Hello ${config.name} (${config.city}), I would like to book a blood test / home sample collection. Please share available morning slots.`
+      : config.type === 'clinic'
+        ? `Hello ${config.name} (${config.city}), I would like to book a clinic OPD consultation. Please share available timings.`
+        : `Hello ${config.name} (${config.city}), I would like to book a Specialist OPD appointment / check room availability. Please share timings.`;
+  return `https://wa.me/91${phone}?text=${encodeURIComponent(fallbackMsg)}`;
 }
 
 export function buildWhatsAppSalesPitchUrl(
@@ -604,10 +715,22 @@ export function buildWhatsAppSalesPitchUrl(
   shareUrl: string
 ): string {
   const phone = sanitizePhone(config.phone);
+  const typeTitle =
+    config.type === 'lab'
+      ? 'Pathology Lab Website & Test Rate Card'
+      : config.type === 'clinic'
+        ? 'Clinic Website & OPD Rate Card'
+        : 'Hospital Website & Tariff Card';
+  const typeDetail =
+    config.type === 'lab'
+      ? 'तुमचे रक्त तपासण्या, आरोग्य पॅकेजेस व होम कलेक्शन दरपत्रक'
+      : config.type === 'clinic'
+        ? 'तुमची ओपीडी फी, उपचार सेवा व होम व्हिजिट दरपत्रक'
+        : 'तुमचे रूम, ICU, OPD व ऑपरेशन दरपत्रक';
   const message = [
-    `नमस्कार! *Quantum Digital Solutions* तर्फे *${config.name} (${config.city})* साठी खास 3-Language (मराठी | हिन्दी | English) *Hospital Website & Tariff Card* चा FREE Live Demo तयार केला आहे.`,
+    `नमस्कार! *Quantum Digital Solutions* तर्फे *${config.name} (${config.city})* साठी खास 3-Language (मराठी | हिन्दी | English) *${typeTitle}* चा FREE Live Demo तयार केला आहे.`,
     '',
-    `महाराष्ट्र क्लिनिकल एस्टॅब्लिशमेंट विधेयक (२०२६) नुसार तुमचे रूम, ICU, OPD व ऑपरेशन दरपत्रक ऑनलाइन पाहण्यासाठी येथे क्लिक करा:`,
+    `महाराष्ट्र क्लिनिकल एस्टॅब्लिशमेंट विधेयक (२०२६) नुसार ${typeDetail} ऑनलाइन पाहण्यासाठी येथे क्लिक करा:`,
     shareUrl,
     '',
     `फक्त ₹4,999 एकदाच • ₹0 Advance (आधी डेमो पहा, आवडल्यासच घ्या). कसा वाटला ते नक्की कळवा!`,

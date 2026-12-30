@@ -21,7 +21,7 @@ import {
   RateCategory,
   RateItem,
 } from '../types/clinic';
-import { DEFAULT_RATE_CARD } from '../data/rateCard';
+import { getDefaultRateCard } from '../data/rateCard';
 import {
   buildClientUrl,
   buildWhatsAppSalesPitchUrl,
@@ -29,6 +29,7 @@ import {
   encodeTariffDiff,
   formatINR,
   normalizeRateItemInput,
+  PRESET_CONFIGS,
   sanitizePhone,
 } from '../utils/clinicUtils';
 
@@ -39,6 +40,7 @@ interface AdminDrawerProps {
   onOpenChange: (open: boolean) => void;
   config: ClinicConfig;
   onApplyConfig: (next: ClinicConfig) => void;
+  onSwitchType: (next: ClinicConfig) => void;
   items: RateItem[];
   onSaveItems: (next: RateItem[]) => void;
   onResetItems: () => void;
@@ -57,18 +59,55 @@ const TYPE_OPTIONS: Array<{ value: EstablishmentType; label: string }> = [
   { value: 'lab', label: 'Pathology Lab' },
 ];
 
-const CATEGORY_OPTIONS: Array<{ value: RateCategory; label: string }> = [
-  { value: 'rooms', label: 'Room & ICU Tariff' },
-  { value: 'consult', label: 'Specialist OPD' },
-  { value: 'procedures', label: 'Surgery & Packages' },
-  { value: 'diagnostics', label: 'Imaging & Lab' },
-];
+const TYPE_LABELS: Record<EstablishmentType, string> = {
+  hospital: 'Hospital',
+  clinic: 'Clinic',
+  lab: 'Pathology Lab',
+};
+
+const CATEGORY_OPTIONS_BY_TYPE: Record<
+  EstablishmentType,
+  Array<{ value: RateCategory; label: string }>
+> = {
+  hospital: [
+    { value: 'rooms', label: 'Room & ICU Tariff' },
+    { value: 'consult', label: 'Specialist OPD' },
+    { value: 'procedures', label: 'Surgery & Packages' },
+    { value: 'diagnostics', label: 'Imaging & Lab' },
+  ],
+  clinic: [
+    { value: 'consult', label: 'Doctor Consults' },
+    { value: 'procedures', label: 'Procedures & Care' },
+    { value: 'diagnostics', label: 'ECG & Quick Tests' },
+    { value: 'rooms', label: 'Daycare & Vaccines' },
+  ],
+  lab: [
+    { value: 'consult', label: 'Blood Tests' },
+    { value: 'procedures', label: 'Health Packages' },
+    { value: 'diagnostics', label: 'Fever & Panels' },
+    { value: 'rooms', label: 'Home Visit & Express' },
+  ],
+};
+
+function isPresetFieldValue(
+  field: 'name' | 'city' | 'address' | 'doctorName' | 'doctorQualification' | 'doctorExperience',
+  value: string
+): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  return (
+    trimmed === PRESET_CONFIGS.hospital[field] ||
+    trimmed === PRESET_CONFIGS.clinic[field] ||
+    trimmed === PRESET_CONFIGS.lab[field]
+  );
+}
 
 export function AdminDrawer({
   isOpen,
   onOpenChange,
   config,
   onApplyConfig,
+  onSwitchType,
   items,
   onSaveItems,
   onResetItems,
@@ -123,8 +162,10 @@ export function AdminDrawer({
     return `https://${trimmed}`;
   })();
 
-  const encodedTariffs = encodeTariffDiff(DEFAULT_RATE_CARD, items);
-  const tariffChangeCount = countTariffChanges(DEFAULT_RATE_CARD, items);
+  const baseRateCard = getDefaultRateCard(draft.type);
+  const categoryOptions = CATEGORY_OPTIONS_BY_TYPE[draft.type];
+  const encodedTariffs = encodeTariffDiff(baseRateCard, items);
+  const tariffChangeCount = countTariffChanges(baseRateCard, items);
 
   const shareUrl = buildClientUrl(normalizedBaseUrl, draft, {
     clientPreview: true,
@@ -132,8 +173,63 @@ export function AdminDrawer({
     encodedTariffs,
   });
 
-  const adminBookmarkUrl = `${normalizedBaseUrl.split('?')[0]}?admin=true`;
+  const adminBookmarkUrl = `${normalizedBaseUrl.split('?')[0]}?admin=true&type=${draft.type}`;
   const waPitchUrl = buildWhatsAppSalesPitchUrl(draft, shareUrl);
+
+  const syncEditorHistory = (nextConfig: ClinicConfig, nextTariffs?: string) => {
+    try {
+      const editorParams = new URLSearchParams(
+        buildClientUrl(currentPageUrl, nextConfig, {
+          lang,
+          encodedTariffs: nextTariffs,
+        }).split('?')[1] || ''
+      );
+      editorParams.set('admin', 'true');
+      window.history.replaceState(
+        {},
+        '',
+        `${currentPageUrl.split('?')[0]}?${editorParams.toString()}`
+      );
+    } catch {
+      // Ignore history restriction in sandboxed iframes
+    }
+  };
+
+  const handleSelectType = (nextType: EstablishmentType) => {
+    if (nextType === draft.type) return;
+    const preset = PRESET_CONFIGS[nextType];
+    const nextConfig: ClinicConfig = {
+      ...draft,
+      type: nextType,
+      name: isPresetFieldValue('name', draft.name) ? preset.name : draft.name,
+      city: isPresetFieldValue('city', draft.city) ? preset.city : draft.city,
+      address: isPresetFieldValue('address', draft.address) ? preset.address : draft.address,
+      doctorName: isPresetFieldValue('doctorName', draft.doctorName)
+        ? preset.doctorName
+        : draft.doctorName,
+      doctorQualification: isPresetFieldValue('doctorQualification', draft.doctorQualification)
+        ? preset.doctorQualification
+        : draft.doctorQualification,
+      doctorExperience: isPresetFieldValue('doctorExperience', draft.doctorExperience)
+        ? preset.doctorExperience
+        : draft.doctorExperience,
+    };
+    setDraft(nextConfig);
+    onSwitchType(nextConfig);
+    setNewCategory(nextType === 'hospital' ? 'rooms' : 'consult');
+    setNewTurnaround(nextType === 'hospital' ? 'Per Day' : 'Same Day');
+    syncEditorHistory(nextConfig, '');
+    onShowToast(`Switched to ${TYPE_LABELS[nextType]} demo — rates, photos & copy updated!`);
+  };
+
+  const handleLoadSampleDetails = () => {
+    const preset = PRESET_CONFIGS[draft.type];
+    const nextConfig: ClinicConfig = { ...preset, phone: sanitizePhone(draft.phone) };
+    setDraft(nextConfig);
+    onSwitchType(nextConfig);
+    syncEditorHistory(nextConfig, '');
+    onShowToast(`Loaded sample ${TYPE_LABELS[draft.type]} details.`);
+  };
 
   const handleApplyPreview = () => {
     const cleaned: ClinicConfig = {
@@ -146,19 +242,7 @@ export function AdminDrawer({
       doctorQualification: draft.doctorQualification.trim() || config.doctorQualification,
     };
     onApplyConfig(cleaned);
-    try {
-      const editorParams = new URLSearchParams(
-        buildClientUrl(currentPageUrl, cleaned, { lang, encodedTariffs }).split('?')[1] || ''
-      );
-      editorParams.set('admin', 'true');
-      window.history.replaceState(
-        {},
-        '',
-        `${currentPageUrl.split('?')[0]}?${editorParams.toString()}`
-      );
-    } catch {
-      // Ignore history restriction in sandboxed iframes
-    }
+    syncEditorHistory(cleaned, encodedTariffs);
     onShowToast('Preview updated! Check Share & Close for your client link.');
   };
 
@@ -200,9 +284,9 @@ export function AdminDrawer({
     setNewNameEn('');
     setNewNameMr('');
     setNewNameHi('');
-    setNewCategory('rooms');
+    setNewCategory(draft.type === 'hospital' ? 'rooms' : 'consult');
     setNewRate('');
-    setNewTurnaround('Per Day');
+    setNewTurnaround(draft.type === 'hospital' ? 'Per Day' : 'Same Day');
     setFormError('');
   };
 
@@ -374,9 +458,18 @@ export function AdminDrawer({
               </div>
 
               <div>
-                <span className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Establishment Type (Swaps Hero Photo &amp; Copy)
-                </span>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-xs font-semibold text-slate-700">
+                    Demo Mode (Switches Rates, Photos &amp; UI)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLoadSampleDetails}
+                    className="text-[11px] font-semibold text-[#0B5CD6] hover:underline cursor-pointer whitespace-nowrap"
+                  >
+                    Load sample {TYPE_LABELS[draft.type]}
+                  </button>
+                </div>
                 <div className="grid grid-cols-3 gap-2">
                   {TYPE_OPTIONS.map((opt) => {
                     const active = draft.type === opt.value;
@@ -385,11 +478,11 @@ export function AdminDrawer({
                         key={opt.value}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setDraft({ ...draft, type: opt.value })}
+                        onClick={() => handleSelectType(opt.value)}
                         className={`px-2.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#0B5CD6] text-white border-[#0B5CD6]'
-                            : 'bg-white text-slate-600 border-slate-200 hover:border-[#0B5CD6]'
+                            ? 'bg-[#0B5CD6] text-white border-[#0B5CD6] shadow-xs'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-[#0B5CD6] hover:text-[#0B5CD6]'
                         }`}
                       >
                         {opt.label}
@@ -397,6 +490,9 @@ export function AdminDrawer({
                     );
                   })}
                 </div>
+                <p className="text-[11px] text-slate-500 mt-1.5 leading-snug">
+                  Switching updates the live website instantly with {TYPE_LABELS[draft.type]} rates, images, timings &amp; WhatsApp messages.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -562,7 +658,7 @@ export function AdminDrawer({
                     aria-label="Service category"
                     className="col-span-2 px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0B5CD6]/25 focus:border-[#0B5CD6]"
                   >
-                    {CATEGORY_OPTIONS.map((c) => (
+                    {categoryOptions.map((c) => (
                       <option key={c.value} value={c.value}>
                         {c.label}
                       </option>
@@ -657,17 +753,17 @@ export function AdminDrawer({
               {/* Quick 3-step guide */}
               <div className="p-3.5 rounded-xl border border-blue-100 bg-blue-50/60 space-y-1.5">
                 <div className="text-xs font-bold text-[#0F172A]">
-                  How to Send Unique Links to Each Hospital
+                  Sending {TYPE_LABELS[draft.type]} Demo Link
                 </div>
                 <ol className="text-[11px] text-slate-700 space-y-1 list-decimal list-inside leading-relaxed">
                   <li>
-                    Enter the hospital name, city &amp; phone in <strong>Brand Details</strong>.
+                    Pick <strong>Hospital</strong>, <strong>Clinic</strong>, or <strong>Pathology Lab</strong> in <strong>Brand Details</strong> &amp; enter client details.
                   </li>
                   <li>
-                    Edit any prices in <strong>Rate Card Editor</strong> (optional — auto-saved inside the link).
+                    Edit any rates in <strong>Rate Card Editor</strong> (optional — packed right inside this link).
                   </li>
                   <li>
-                    Tap <strong>Copy</strong> or <strong>Send on WhatsApp</strong> below. Admin stays hidden for clients.
+                    Tap <strong>Copy</strong> or <strong>Send on WhatsApp</strong>. Admin stays hidden for clients.
                   </li>
                 </ol>
               </div>
@@ -737,8 +833,8 @@ export function AdminDrawer({
                 >
                   <span>
                     {tariffChangeCount > 0
-                      ? `${tariffChangeCount} custom tariff edit${tariffChangeCount === 1 ? '' : 's'} packed into this link`
-                      : 'Using standard hospital tariff card'}
+                      ? `${tariffChangeCount} custom ${TYPE_LABELS[draft.type].toLowerCase()} rate edit${tariffChangeCount === 1 ? '' : 's'} packed into this link`
+                      : `Using standard ${TYPE_LABELS[draft.type].toLowerCase()} rate card`}
                   </span>
                 </div>
               </div>

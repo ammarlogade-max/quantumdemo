@@ -1,7 +1,12 @@
 import { CalendarClock, CheckCircle2, MessageCircle } from 'lucide-react';
-import { ClinicConfig, Language } from '../types/clinic';
+import { ClinicConfig, EstablishmentType, Language } from '../types/clinic';
 import { TranslationDict } from '../data/translations';
-import { buildWhatsAppBookingUrl, buildWhatsAppReportUrl, GALLERY_MEDIA } from '../utils/clinicUtils';
+import {
+  buildWhatsAppBookingUrl,
+  buildWhatsAppReportUrl,
+  ESTABLISHMENT_GALLERY_MEDIA,
+  GALLERY_MEDIA,
+} from '../utils/clinicUtils';
 import { SafeImage } from './SafeImage';
 import { Reveal } from './Reveal';
 
@@ -11,70 +16,130 @@ interface FacilitiesAndDoctorsProps {
   lang: Language;
 }
 
-const COUNSELING_COPY: Record<
-  Language,
-  {
-    kicker: string;
-    title: string;
-    body: string;
-    point1: string;
-    point2: string;
-    cta: string;
-    imgAlt: string;
-  }
-> = {
-  en: {
-    kicker: 'Transparent Billing & Counseling',
-    title: 'Clear Estimates & Discharge Summaries in Plain Language',
-    body: "Hospital stays shouldn't come with confusing bills or sudden surprises. Our doctors and billing coordinators walk your family through treatment plans, TPA approvals, and discharge guidance in Marathi, Hindi, or English.",
-    point1: 'Written Pre-Admission Estimate',
-    point2: 'Daily Billing Updates',
-    cta: 'Speak With Care Coordinator',
-    imgAlt: 'Doctor explaining treatment plan clearly to a patient family',
+interface CounselingCopy {
+  kicker: string;
+  title: string;
+  body: string;
+  point1: string;
+  point2: string;
+  cta: string;
+  imgAlt: string;
+}
+
+const COUNSELING_COPY_BY_TYPE: Record<EstablishmentType, Record<Language, CounselingCopy>> = {
+  hospital: {
+    en: {
+      kicker: 'Transparent Billing & Counseling',
+      title: 'Clear Estimates & Discharge Summaries in Plain Language',
+      body: "Hospital stays shouldn't come with confusing bills or sudden surprises. Our doctors and billing coordinators walk your family through treatment plans, TPA approvals, and discharge guidance in Marathi, Hindi, or English.",
+      point1: 'Written Pre-Admission Estimate',
+      point2: 'Daily Billing Updates',
+      cta: 'Speak With Care Coordinator',
+      imgAlt: 'Doctor explaining treatment plan clearly to a patient family',
+    },
+    mr: {
+      kicker: 'पारदर्शक बिलिंग व समुपदेशन',
+      title: 'अंदाजे खर्च आणि डिस्चार्ज माहिती सोप्या भाषेत',
+      body: 'रुग्णालयातील उपचारादरम्यान कोणताही गोंधळ किंवा अचानक खर्च नसावा. आमचे डॉक्टर्स व बिलिंग समन्वयक तुम्हाला मराठी, हिंदी किंवा इंग्रजीत उपचार, टीपीए मंजुरी व डिस्चार्ज मार्गदर्शन स्पष्टपणे देतात.',
+      point1: 'ॲडमिशनपूर्वी लेखी अंदाज',
+      point2: 'दररोजच्या बिलाचा तपशील',
+      cta: 'केअर समन्वयकांशी बोला',
+      imgAlt: 'कुटुंबाला उपचार माहिती समजावून सांगणाऱ्या डॉक्टर',
+    },
+    hi: {
+      kicker: 'पारदर्शी बिलिंग व परामर्श',
+      title: 'अनुमानित खर्च और डिस्चार्ज जानकारी आसान भाषा में',
+      body: 'अस्पताल में भर्ती के दौरान किसी भी भ्रम या अचानक शुल्क की चिंता नहीं। हमारे डॉक्टर और बिलिंग समन्वयक आपको मराठी, हिंदी या अंग्रेजी में उपचार, टीपीए स्वीकृति व डिस्चार्ज सलाह सरल भाषा में समझाते हैं।',
+      point1: 'भर्ती से पहले लिखित अनुमान',
+      point2: 'दैनिक बिलिंग अपडेट',
+      cta: 'केयर समन्वयक से बात करें',
+      imgAlt: 'परिवार को उपचार योजना समझाती डॉक्टर',
+    },
   },
-  mr: {
-    kicker: 'पारदर्शक बिलिंग व समुपदेशन',
-    title: 'अंदाजे खर्च आणि डिस्चार्ज माहिती सोप्या भाषेत',
-    body: 'रुग्णालयातील उपचारादरम्यान कोणताही गोंधळ किंवा अचानक खर्च नसावा. आमचे डॉक्टर्स व बिलिंग समन्वयक तुम्हाला मराठी, हिंदी किंवा इंग्रजीत उपचार, टीपीए मंजुरी व डिस्चार्ज मार्गदर्शन स्पष्टपणे देतात.',
-    point1: 'ॲडमिशनपूर्वी लेखी अंदाज',
-    point2: 'दररोजच्या बिलाचा तपशील',
-    cta: 'केअर समन्वयकांशी बोला',
-    imgAlt: 'कुटुंबाला उपचार माहिती समजावून सांगणाऱ्या डॉक्टर',
+  clinic: {
+    en: {
+      kicker: 'Personal Family Care',
+      title: 'Clear Prescriptions & Honest Advice for Every Generation',
+      body: 'Whether it is a child with seasonal fever or an elderly parent managing diabetes and blood pressure, our doctors explain every symptom, report, and medicine dosage clearly in Marathi, Hindi, or English.',
+      point1: 'Minimal Unnecessary Tests',
+      point2: 'WhatsApp Follow-Up Support',
+      cta: 'Message Clinic Reception',
+      imgAlt: 'Family doctor explaining care plan warmly to a patient family',
+    },
+    mr: {
+      kicker: 'वैयक्तिक कौटुंबिक काळजी',
+      title: 'प्रत्येक पिढीसाठी स्पष्ट मार्गदर्शन आणि विश्वासार्ह उपचार',
+      body: 'लहान मुलांचा ताप असो किंवा ज्येष्ठांचा मधुमेह व रक्तदाब — आमचे डॉक्टर्स प्रत्येक रिपोर्ट, औषध व काळजीची माहिती मराठी, हिंदी किंवा इंग्रजीत सोप्या भाषेत समजावून सांगतात.',
+      point1: 'अनावश्यक तपासण्या नाहीत',
+      point2: 'व्हॉट्सॲप फॉलो-अप मदत',
+      cta: 'क्लिनिकशी संपर्क साधा',
+      imgAlt: 'कुटुंबाला उपचार माहिती समजावून सांगणारे फॅमिली डॉक्टर',
+    },
+    hi: {
+      kicker: 'व्यक्तिगत पारिवारिक देखभाल',
+      title: 'हर पीढ़ी के लिए सरल सलाह और विश्वसनीय उपचार',
+      body: 'बच्चों का मौसमी बुखार हो या बुज़ुर्गों का शुगर व बीपी — हमारे डॉक्टर हर रिपोर्ट और दवा की खुराक मराठी, हिंदी या अंग्रेजी में आसान भाषा में समझाते हैं।',
+      point1: 'बिना ज़रूरत के टेस्ट नहीं',
+      point2: 'व्हाट्सएप फॉलो-अप सहायता',
+      cta: 'क्लिनिक से बात करें',
+      imgAlt: 'परिवार को उपचार योजना समझाते फैमिली डॉक्टर',
+    },
   },
-  hi: {
-    kicker: 'पारदर्शी बिलिंग व परामर्श',
-    title: 'अनुमानित खर्च और डिस्चार्ज जानकारी आसान भाषा में',
-    body: 'अस्पताल में भर्ती के दौरान किसी भी भ्रम या अचानक शुल्क की चिंता नहीं। हमारे डॉक्टर और बिलिंग समन्वयक आपको मराठी, हिंदी या अंग्रेजी में उपचार, टीपीए स्वीकृति व डिस्चार्ज सलाह सरल भाषा में समझाते हैं।',
-    point1: 'भर्ती से पहले लिखित अनुमान',
-    point2: 'दैनिक बिलिंग अपडेट',
-    cta: 'केयर समन्वयक से बात करें',
-    imgAlt: 'परिवार को उपचार योजना समझाती डॉक्टर',
+  lab: {
+    en: {
+      kicker: 'Doctor-Verified Accuracy',
+      title: 'Every Blood Report Double-Checked & Explained Clearly',
+      body: 'Your samples are processed on automated analyzers with barcoded vials and signed off by an MD Pathologist. Unsure what a flagged reading means? Our team helps guide your next step before you visit your doctor.',
+      point1: 'Barcoded Sealed Sample Vials',
+      point2: 'MD Pathologist Sign-Off',
+      cta: 'Ask About Your Report',
+      imgAlt: 'Pathology team discussing diagnostic report results with a family',
+    },
+    mr: {
+      kicker: 'डॉक्टरांनी तपासलेले अचूक रिपोर्ट',
+      title: 'प्रत्येक रक्त तपासणी रिपोर्ट दुहेरी तपासलेला व विश्वासार्ह',
+      body: 'बारकोड ट्यूब व आधुनिक ऑटोमेटेड मशीनवर प्रक्रिया करून प्रत्येक रिपोर्ट एमडी पॅथॉलॉजिस्टकडून प्रमाणित केला जातो. रिपोर्टमधील आकडे समजण्यास अडचण असल्यास आमची टीम मार्गदर्शन करते.',
+      point1: 'बारकोड व निर्जंतुक सॅम्पल किट',
+      point2: 'MD पॅथॉलॉजिस्ट प्रमाणित रिपोर्ट',
+      cta: 'रिपोर्टबद्दल माहिती विचारा',
+      imgAlt: 'रिपोर्टची माहिती समजावून सांगणारे डॉक्टर',
+    },
+    hi: {
+      kicker: 'डॉक्टर-सत्यापित सटीकता',
+      title: 'हर ब्लड रिपोर्ट की दोहरी जांच व स्पष्ट जानकारी',
+      body: 'आपके सैंपल बारकोड ट्यूब व आधुनिक ऑटोमेटेड मशीन से जांचे जाते हैं और MD पैथोलॉजिस्ट द्वारा सत्यापित किए जाते हैं। रिपोर्ट की रीडिंग समझने में हमारी टीम पूरी सहायता करती है।',
+      point1: 'बारकोड सील सैंपल किट',
+      point2: 'MD पैथोलॉजिस्ट द्वारा प्रमाणित',
+      cta: 'अपनी रिपोर्ट के बारे में पूछें',
+      imgAlt: 'परिवार को जांच रिपोर्ट समझाते डॉक्टर',
+    },
   },
 };
 
 export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsProps) {
-  const counseling = COUNSELING_COPY[lang];
+  const counseling = COUNSELING_COPY_BY_TYPE[config.type][lang];
+  const media = ESTABLISHMENT_GALLERY_MEDIA[config.type];
   const galleryCards = [
     {
-      src: GALLERY_MEDIA.icuCare,
+      src: media.icuCare,
       spanClass: 'lg:col-span-7',
       aspectClass: 'aspect-[16/10]',
       ...t.galleryItems.icuCare,
     },
     {
-      src: GALLERY_MEDIA.modularOt,
+      src: media.modularOt,
       spanClass: 'lg:col-span-5',
       aspectClass: 'aspect-[16/10] lg:aspect-auto lg:h-full',
       ...t.galleryItems.modularOt,
     },
     {
-      src: GALLERY_MEDIA.privateRoom,
+      src: media.privateRoom,
       spanClass: 'lg:col-span-5',
       aspectClass: 'aspect-[16/10] lg:aspect-auto lg:h-full',
       ...t.galleryItems.privateRoom,
     },
     {
-      src: GALLERY_MEDIA.ecgSuite,
+      src: media.ecgSuite,
       spanClass: 'lg:col-span-7',
       aspectClass: 'aspect-[16/10]',
       ...t.galleryItems.ecgSuite,
@@ -179,10 +244,13 @@ export function FacilitiesAndDoctors({ config, t, lang }: FacilitiesAndDoctorsPr
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {doctors.map((doc, idx) => {
-                const waUrl = buildWhatsAppBookingUrl(
-                  config,
-                  `OPD Consultation with ${doc.name}`
-                );
+                const docInquiry =
+                  config.type === 'lab'
+                    ? `Report Review / Test Inquiry with ${doc.name}`
+                    : config.type === 'clinic'
+                      ? `Clinic Consultation with ${doc.name}`
+                      : `OPD Consultation with ${doc.name}`;
+                const waUrl = buildWhatsAppBookingUrl(config, docInquiry);
                 return (
                   <Reveal key={`${doc.role}-${idx}`} delayMs={idx * 70}>
                     <article className="group bg-[#F4F8FC] rounded-2xl border border-[#E2E8F0] hover:border-[#0B5CD6]/50 hover:shadow-[0_14px_34px_-18px_rgba(11,92,214,0.18)] transition-all duration-200 overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch h-full">

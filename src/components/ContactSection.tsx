@@ -9,9 +9,32 @@ interface ContactSectionProps {
   t: TranslationDict;
 }
 
+const TIMINGS_BY_TYPE = {
+  hospital: {
+    row1: '24×7 Open',
+    row2: '09:00 AM – 01:30 PM',
+    row3: '05:00 PM – 09:00 PM',
+    row4: '11 AM–1 PM · 5–7 PM',
+  },
+  clinic: {
+    row1: 'Mon – Sat',
+    row2: '09:00 AM – 01:30 PM',
+    row3: '05:30 PM – 09:00 PM',
+    row4: 'By Appointment',
+  },
+  lab: {
+    row1: '90–120 Mins',
+    row2: '07:00 AM – 08:00 PM',
+    row3: '06:00 AM – 11:00 AM',
+    row4: '2–4 Hours PDF',
+  },
+};
+
 export function ContactSection({ config, t }: ContactSectionProps) {
   const waHref = buildWhatsAppBookingUrl(config);
   const mapHref = buildMapsSearchUrl(config);
+  const isHospital = config.type === 'hospital';
+  const timings = TIMINGS_BY_TYPE[config.type];
 
   return (
     <section
@@ -37,7 +60,7 @@ export function ContactSection({ config, t }: ContactSectionProps) {
         </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Hospital Contact, Emergency & Visiting Hours Card */}
+          {/* Left Contact & Hours Card */}
           <Reveal className="lg:col-span-6">
             <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 h-full flex flex-col justify-between gap-8 shadow-[0_14px_34px_-24px_rgba(15,23,42,0.14)]">
               <div className="space-y-6">
@@ -64,14 +87,28 @@ export function ContactSection({ config, t }: ContactSectionProps) {
                   </div>
 
                   <div className="flex items-start gap-3.5">
-                    <span className="w-9 h-9 rounded-lg bg-rose-50 text-[#DC2626] flex items-center justify-center shrink-0">
+                    <span
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                        isHospital
+                          ? 'bg-rose-50 text-[#DC2626]'
+                          : 'bg-[#EFF6FF] text-[#0B5CD6]'
+                      }`}
+                    >
                       <PhoneCall className="w-4 h-4" strokeWidth={2} />
                     </span>
                     <div>
-                      <div className="text-xs font-semibold text-[#DC2626]">{t.emergencyLabel}</div>
+                      <div
+                        className={`text-xs font-semibold ${
+                          isHospital ? 'text-[#DC2626]' : 'text-[#0B5CD6]'
+                        }`}
+                      >
+                        {t.emergencyLabel}
+                      </div>
                       <a
                         href={`tel:+91${config.phone}`}
-                        className="inline-block font-display text-lg font-bold text-[#0F172A] hover:text-[#DC2626] tabular-nums mt-0.5 transition-colors"
+                        className={`inline-block font-display text-lg font-bold text-[#0F172A] tabular-nums mt-0.5 transition-colors ${
+                          isHospital ? 'hover:text-[#DC2626]' : 'hover:text-[#0B5CD6]'
+                        }`}
                       >
                         +91 {config.phone}
                       </a>
@@ -86,26 +123,30 @@ export function ContactSection({ config, t }: ContactSectionProps) {
                       <div className="text-xs font-semibold text-[#64748B]">{t.timingsTitle}</div>
                       <div className="flex justify-between gap-3 text-xs sm:text-sm">
                         <span className="text-[#475569]">{t.emergencyHours}</span>
-                        <span className="font-bold text-[#DC2626] tabular-nums">
-                          24×7 Open
+                        <span
+                          className={`font-bold tabular-nums ${
+                            isHospital ? 'text-[#DC2626]' : 'text-[#0D9488]'
+                          }`}
+                        >
+                          {timings.row1}
                         </span>
                       </div>
                       <div className="flex justify-between gap-3 text-xs sm:text-sm">
                         <span className="text-[#475569]">{t.morningOpd}</span>
                         <span className="font-semibold text-[#0F172A] tabular-nums">
-                          09:00 AM – 01:30 PM
+                          {timings.row2}
                         </span>
                       </div>
                       <div className="flex justify-between gap-3 text-xs sm:text-sm">
                         <span className="text-[#475569]">{t.eveningOpd}</span>
                         <span className="font-semibold text-[#0F172A] tabular-nums">
-                          05:00 PM – 09:00 PM
+                          {timings.row3}
                         </span>
                       </div>
                       <div className="flex justify-between gap-3 text-xs sm:text-sm">
                         <span className="text-[#475569]">{t.visitingHours}</span>
                         <span className="font-semibold text-[#0F172A] tabular-nums">
-                          11 AM–1 PM · 5–7 PM
+                          {timings.row4}
                         </span>
                       </div>
                       <p className="text-xs text-[#64748B] pt-1">{t.sundayNote}</p>
@@ -117,7 +158,11 @@ export function ContactSection({ config, t }: ContactSectionProps) {
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-4 border-t border-[#E2E8F0]">
                 <a
                   href={`tel:+91${config.phone}`}
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl transition-colors"
+                  className={`col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 text-white text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl transition-colors ${
+                    isHospital
+                      ? 'bg-[#DC2626] hover:bg-[#B91C1C]'
+                      : 'bg-[#0B5CD6] hover:bg-[#0847A8]'
+                  }`}
                 >
                   <PhoneCall className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                   <span>{t.callNowBtn}</span>

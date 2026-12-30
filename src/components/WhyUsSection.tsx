@@ -1,21 +1,32 @@
 import {
   Activity,
+  Clock,
   FileCheck2,
   HeartPulse,
+  Home,
   ShieldCheck,
   Siren,
+  Stethoscope,
+  TestTube2,
   Users,
 } from 'lucide-react';
+import { EstablishmentType } from '../types/clinic';
 import { TranslationDict } from '../data/translations';
 import { Reveal } from './Reveal';
 
 interface WhyUsSectionProps {
   t: TranslationDict;
+  type?: EstablishmentType;
 }
 
-const ICONS = [Siren, HeartPulse, Activity, ShieldCheck, FileCheck2, Users];
+const ICONS_BY_TYPE: Record<EstablishmentType, Array<typeof ShieldCheck>> = {
+  hospital: [Siren, HeartPulse, Activity, ShieldCheck, FileCheck2, Users],
+  clinic: [Stethoscope, FileCheck2, Home, HeartPulse, Clock, Users],
+  lab: [TestTube2, Clock, Home, ShieldCheck, FileCheck2, Activity],
+};
 
-export function WhyUsSection({ t }: WhyUsSectionProps) {
+export function WhyUsSection({ t, type = 'hospital' }: WhyUsSectionProps) {
+  const icons = ICONS_BY_TYPE[type];
   return (
     <section
       id="why-us"
@@ -37,7 +48,7 @@ export function WhyUsSection({ t }: WhyUsSectionProps) {
 
           <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200/80 overflow-hidden shadow-2xs">
             {t.whyUsItems.map((item, idx) => {
-              const Icon = ICONS[idx] || ShieldCheck;
+              const Icon = icons[idx] || ShieldCheck;
               return (
                 <Reveal key={item.number} delayMs={idx * 40}>
                   <article className="group p-5 sm:p-6 flex items-start justify-between gap-4 sm:gap-6 hover:bg-[#F8FAFC] transition-colors">
@@ -57,7 +68,9 @@ export function WhyUsSection({ t }: WhyUsSectionProps) {
 
                     <span
                       className={`hidden sm:flex w-10 h-10 rounded-lg items-center justify-center shrink-0 ${
-                        idx === 0 ? 'bg-rose-50 text-[#DC2626]' : 'bg-[#EFF6FF] text-[#0B5CD6]'
+                        idx === 0 && type === 'hospital'
+                          ? 'bg-rose-50 text-[#DC2626]'
+                          : 'bg-[#EFF6FF] text-[#0B5CD6]'
                       }`}
                     >
                       <Icon className="w-[18px] h-[18px]" strokeWidth={2} />

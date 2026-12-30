@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { ClinicConfig, Language, RateItem } from './types/clinic';
-import { TRANSLATIONS } from './data/translations';
-import { DEFAULT_RATE_CARD } from './data/rateCard';
+import { getTranslations } from './data/modeTranslations';
+import { getDefaultRateCard } from './data/rateCard';
 import {
   applyTariffDiff,
   decodeTariffDiff,
@@ -48,10 +48,11 @@ function readInitialState() {
     }
   }
 
-  let initialItems: RateItem[] = DEFAULT_RATE_CARD;
+  const baseRateCard = getDefaultRateCard(mergedConfig.type);
+  let initialItems: RateItem[] = baseRateCard;
   const decodedDiff = decodeTariffDiff(encodedTariffs);
   if (decodedDiff) {
-    initialItems = applyTariffDiff(DEFAULT_RATE_CARD, decodedDiff);
+    initialItems = applyTariffDiff(baseRateCard, decodedDiff);
   } else if (!flags.hasCustomParams && typeof window !== 'undefined') {
     try {
       const savedItems = window.localStorage.getItem(STORAGE_KEYS.rateCard);
@@ -86,10 +87,10 @@ export default function App() {
   const [hideAdminButton, setHideAdminButton] = useState<boolean>(boot.hideAdmin);
   const [toast, setToast] = useState<string | null>(null);
 
-  const t = TRANSLATIONS[lang];
+  const t = getTranslations(config.type, lang);
 
   useEffect(() => {
-    document.title = `${config.name} | 3-Language Tariff Card`;
+    document.title = `${config.name} | 3-Language Rate Card`;
   }, [config.name]);
 
   useEffect(() => {
@@ -128,9 +129,35 @@ export default function App() {
   }, []);
 
   const handleApplyConfig = (next: ClinicConfig) => {
+    const typeChanged = next.type !== config.type;
     setConfig(next);
+    if (typeChanged) {
+      const nextCard = getDefaultRateCard(next.type);
+      setRateItems(nextCard);
+      setShortlistIds([]);
+      setRateQuery('');
+      try {
+        window.localStorage.removeItem(STORAGE_KEYS.rateCard);
+      } catch {
+        // Ignore
+      }
+    }
     try {
       window.localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  const handleSwitchType = (next: ClinicConfig) => {
+    setConfig(next);
+    const nextCard = getDefaultRateCard(next.type);
+    setRateItems(nextCard);
+    setShortlistIds([]);
+    setRateQuery('');
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(next));
+      window.localStorage.removeItem(STORAGE_KEYS.rateCard);
     } catch {
       // Ignore storage quota errors
     }
@@ -148,7 +175,7 @@ export default function App() {
   };
 
   const handleResetItems = () => {
-    setRateItems(DEFAULT_RATE_CARD);
+    setRateItems(getDefaultRateCard(config.type));
     setShortlistIds([]);
     try {
       window.localStorage.removeItem(STORAGE_KEYS.rateCard);
@@ -185,7 +212,7 @@ export default function App() {
           query={rateQuery}
           onQueryChange={setRateQuery}
         />
-        <WhyUsSection t={t} />
+        <WhyUsSection t={t} type={config.type} />
         <FacilitiesAndDoctors config={config} t={t} lang={lang} />
         <HospitalAdmissionSection config={config} t={t} lang={lang} />
         <ReportAccessSection config={config} t={t} />
@@ -208,6 +235,7 @@ export default function App() {
         onOpenChange={setDrawerOpen}
         config={config}
         onApplyConfig={handleApplyConfig}
+        onSwitchType={handleSwitchType}
         items={rateItems}
         onSaveItems={handleSaveItems}
         onResetItems={handleResetItems}

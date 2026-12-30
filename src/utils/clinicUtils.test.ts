@@ -22,8 +22,11 @@ import {
   normalizeEstablishmentType,
   normalizeRateItemInput,
   parseClinicParams,
+  PRESET_CONFIGS,
   sanitizePhone,
 } from './clinicUtils';
+import { getDefaultRateCard } from '../data/rateCard';
+import { getTranslations } from '../data/modeTranslations';
 import { RateItem } from '../types/clinic';
 
 const sampleItems: RateItem[] = [
@@ -304,4 +307,63 @@ test('normalizeRateItemInput rejects invalid entries and builds valid items', ()
   assert.equal(created?.rate, 6500);
   assert.equal(created?.name.en, 'Deluxe Suite Room');
   assert.equal(created?.turnaround.mr, 'त्याच दिवशी');
+});
+
+test('3-in-1 establishment presets, rate cards, translations, and sales pitch URLs switch cleanly', () => {
+  // URL params auto-select preset defaults for Clinic and Pathology Lab
+  const clinicBoot = parseClinicParams('?type=clinic');
+  assert.equal(clinicBoot.config.type, 'clinic');
+  assert.equal(clinicBoot.config.name, PRESET_CONFIGS.clinic.name);
+  assert.equal(clinicBoot.flags.hideAdmin, true);
+
+  const labBoot = parseClinicParams('?type=lab');
+  assert.equal(labBoot.config.type, 'lab');
+  assert.equal(labBoot.config.name, PRESET_CONFIGS.lab.name);
+  assert.equal(labBoot.flags.hideAdmin, true);
+
+  // Explicit client brand overrides preset defaults while keeping mode
+  const customLab = parseClinicParams(
+    '?type=lab&name=Apex+Diagnostics&city=Thane&phone=9811223344&preview=client'
+  );
+  assert.equal(customLab.config.type, 'lab');
+  assert.equal(customLab.config.name, 'Apex Diagnostics');
+  assert.equal(customLab.config.city, 'Thane');
+  assert.equal(customLab.config.phone, '9811223344');
+
+  // Distinct rate cards per mode, and zero-diff encoding against each mode's own base card
+  const hospitalCard = getDefaultRateCard('hospital');
+  const clinicCard = getDefaultRateCard('clinic');
+  const labCard = getDefaultRateCard('lab');
+  assert.ok(hospitalCard.length >= 20);
+  assert.ok(clinicCard.length >= 14);
+  assert.ok(labCard.length >= 16);
+  assert.notEqual(hospitalCard[0].id, clinicCard[0].id);
+  assert.notEqual(clinicCard[0].id, labCard[0].id);
+  assert.equal(encodeTariffDiff(labCard, labCard), '');
+  assert.equal(encodeTariffDiff(clinicCard, clinicCard), '');
+
+  // Translations adapt across EN, MR, HI
+  const hEn = getTranslations('hospital', 'en');
+  const cEn = getTranslations('clinic', 'en');
+  const lEn = getTranslations('lab', 'en');
+  assert.notEqual(hEn.rateTitle, cEn.rateTitle);
+  assert.notEqual(cEn.rateTitle, lEn.rateTitle);
+  assert.ok(lEn.categories.consult.toLowerCase().includes('blood'));
+  assert.ok(cEn.categories.consult.toLowerCase().includes('doctor'));
+
+  const lMr = getTranslations('lab', 'mr');
+  const cHi = getTranslations('clinic', 'hi');
+  assert.notEqual(lMr.rateTitle, lEn.rateTitle);
+  assert.notEqual(cHi.rateTitle, cEn.rateTitle);
+
+  // WhatsApp sales pitch adapts copy per establishment type
+  const labPitch = decodeURIComponent(
+    buildWhatsAppSalesPitchUrl(customLab.config, 'https://quantum-solutions-demo.vercel.app/?type=lab')
+  );
+  assert.ok(labPitch.includes('Pathology Lab Website & Test Rate Card'));
+
+  const clinicPitch = decodeURIComponent(
+    buildWhatsAppSalesPitchUrl(PRESET_CONFIGS.clinic, 'https://quantum-solutions-demo.vercel.app/?type=clinic')
+  );
+  assert.ok(clinicPitch.includes('Clinic Website & OPD Rate Card'));
 });

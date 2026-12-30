@@ -15,9 +15,10 @@ import {
   Siren,
   Star,
   Stethoscope,
+  TestTube2,
   X,
 } from 'lucide-react';
-import { ClinicConfig, Language } from '../types/clinic';
+import { ClinicConfig, EstablishmentType, Language } from '../types/clinic';
 import { TranslationDict } from '../data/translations';
 import {
   buildWhatsAppBookingUrl,
@@ -38,73 +39,193 @@ const LANG_OPTIONS: Array<{ code: Language; label: string; shortLabel: string }>
   { code: 'hi', label: 'हिन्दी', shortLabel: 'हिन्दी' },
 ];
 
-const STATUS_COPY: Record<Language, Record<LiveClinicStatus['labelKey'], string>> = {
-  en: {
-    openMorning: '24×7 Emergency · Morning OPD Open',
-    openEvening: '24×7 Emergency · Evening OPD Open',
-    openEmergencyOnly: '24×7 Emergency & ICU Open',
-    openEmergencyNight: '24×7 Night Emergency Open',
+const STATUS_COPY: Record<
+  EstablishmentType,
+  Record<Language, Record<LiveClinicStatus['labelKey'], string>>
+> = {
+  hospital: {
+    en: {
+      openMorning: '24×7 Emergency · Morning OPD Open',
+      openEvening: '24×7 Emergency · Evening OPD Open',
+      openEmergencyOnly: '24×7 Emergency & ICU Open',
+      openEmergencyNight: '24×7 Night Emergency Open',
+    },
+    mr: {
+      openMorning: '२४×७ इमर्जन्सी · सकाळची ओपीडी सुरू',
+      openEvening: '२४×७ इमर्जन्सी · सायं. ओपीडी सुरू',
+      openEmergencyOnly: '२४×७ इमर्जन्सी व आयसीयू सुरू',
+      openEmergencyNight: '२४×७ रात्रीची इमर्जन्सी सुरू',
+    },
+    hi: {
+      openMorning: '24×7 इमरजेंसी · सुबह ओपीडी खुली',
+      openEvening: '24×7 इमरजेंसी · शाम ओपीडी खुली',
+      openEmergencyOnly: '24×7 इमरजेंसी व आईसीयू खुले',
+      openEmergencyNight: '24×7 रात्रि इमरजेंसी खुली',
+    },
   },
-  mr: {
-    openMorning: '२४×७ इमर्जन्सी · सकाळची ओपीडी सुरू',
-    openEvening: '२४×७ इमर्जन्सी · सायं. ओपीडी सुरू',
-    openEmergencyOnly: '२४×७ इमर्जन्सी व आयसीयू सुरू',
-    openEmergencyNight: '२४×७ रात्रीची इमर्जन्सी सुरू',
+  clinic: {
+    en: {
+      openMorning: 'Morning OPD Open Now',
+      openEvening: 'Evening OPD Open Now',
+      openEmergencyOnly: 'Appointments & Walk-Ins Open',
+      openEmergencyNight: 'WhatsApp Slot Booking Open',
+    },
+    mr: {
+      openMorning: 'सकाळची ओपीडी सुरू आहे',
+      openEvening: 'संध्याकाळची ओपीडी सुरू आहे',
+      openEmergencyOnly: 'व्हॉट्सॲप स्लॉट बुकिंग सुरू',
+      openEmergencyNight: 'व्हॉट्सॲप स्लॉट बुकिंग सुरू',
+    },
+    hi: {
+      openMorning: 'सुबह ओपीडी अभी खुली है',
+      openEvening: 'शाम ओपीडी अभी खुली है',
+      openEmergencyOnly: 'अपॉइंटमेंट व स्लॉट बुकिंग खुली',
+      openEmergencyNight: 'व्हाट्सएप स्लॉट बुकिंग खुली',
+    },
   },
-  hi: {
-    openMorning: '24×7 इमरजेंसी · सुबह ओपीडी खुली',
-    openEvening: '24×7 इमरजेंसी · शाम ओपीडी खुली',
-    openEmergencyOnly: '24×7 इमरजेंसी व आईसीयू खुले',
-    openEmergencyNight: '24×7 रात्रि इमरजेंसी खुली',
+  lab: {
+    en: {
+      openMorning: 'Home Sample Collection · Active Now',
+      openEvening: 'Lab Open · Same-Day Reports',
+      openEmergencyOnly: 'Home Pickup & Express Active',
+      openEmergencyNight: 'Book 6 AM Home Pickup on WhatsApp',
+    },
+    mr: {
+      openMorning: 'घरपोच सॅम्पल कलेक्शन सुरू',
+      openEvening: 'लॅब सुरू · त्याच दिवशी रिपोर्ट',
+      openEmergencyOnly: 'होम पिकअप बुकिंग सुरू',
+      openEmergencyNight: 'उद्या स. ६ चा होम पिकअप बुक करा',
+    },
+    hi: {
+      openMorning: 'होम सैंपल कलेक्शन अभी चालू',
+      openEvening: 'लैब खुली · उसी दिन रिपोर्ट',
+      openEmergencyOnly: 'होम पिकअप बुकिंग चालू',
+      openEmergencyNight: 'सुबह 6 बजे होम पिकअप बुक करें',
+    },
   },
 };
 
 const MOBILE_UI: Record<
-  Language,
-  {
-    bookShort: string;
-    menuLabel: string;
-    closeLabel: string;
-    languageTitle: string;
-    admissionLabel: string;
-    doctorsLabel: string;
-    reviewsLabel: string;
-    callNow: string;
-    waBook: string;
-  }
+  EstablishmentType,
+  Record<
+    Language,
+    {
+      bookShort: string;
+      menuLabel: string;
+      closeLabel: string;
+      languageTitle: string;
+      admissionLabel: string;
+      doctorsLabel: string;
+      reviewsLabel: string;
+      callNow: string;
+      waBook: string;
+    }
+  >
 > = {
-  en: {
-    bookShort: 'Book OPD',
-    menuLabel: 'Open menu',
-    closeLabel: 'Close menu',
-    languageTitle: 'Select Language',
-    admissionLabel: 'Rooms & Cashless TPA',
-    doctorsLabel: 'Specialist Doctors',
-    reviewsLabel: 'Patient Stories',
-    callNow: 'Call Emergency',
-    waBook: 'Book on WhatsApp',
+  hospital: {
+    en: {
+      bookShort: 'Book OPD',
+      menuLabel: 'Open menu',
+      closeLabel: 'Close menu',
+      languageTitle: 'Select Language',
+      admissionLabel: 'Rooms & Cashless TPA',
+      doctorsLabel: 'Specialist Doctors',
+      reviewsLabel: 'Patient Stories',
+      callNow: 'Call Emergency',
+      waBook: 'Book on WhatsApp',
+    },
+    mr: {
+      bookShort: 'ओपीडी बुक',
+      menuLabel: 'मेनू उघडा',
+      closeLabel: 'मेनू बंद करा',
+      languageTitle: 'भाषा निवडा',
+      admissionLabel: 'रूम व कॅशलेस TPA',
+      doctorsLabel: 'तज्ज्ञ डॉक्टर्स',
+      reviewsLabel: 'रुग्णांचे अनुभव',
+      callNow: 'इमर्जन्सी कॉल',
+      waBook: 'व्हॉट्सॲपवर बुक करा',
+    },
+    hi: {
+      bookShort: 'ओपीडी बुक',
+      menuLabel: 'मेनू खोलें',
+      closeLabel: 'मेनू बंद करें',
+      languageTitle: 'भाषा चुनें',
+      admissionLabel: 'रूम व कैशलेस TPA',
+      doctorsLabel: 'विशेषज्ञ डॉक्टर',
+      reviewsLabel: 'मरीज़ अनुभव',
+      callNow: 'इमरजेंसी कॉल',
+      waBook: 'व्हाट्सएप पर बुक करें',
+    },
   },
-  mr: {
-    bookShort: 'ओपीडी बुक',
-    menuLabel: 'मेनू उघडा',
-    closeLabel: 'मेनू बंद करा',
-    languageTitle: 'भाषा निवडा',
-    admissionLabel: 'रूम व कॅशलेस TPA',
-    doctorsLabel: 'तज्ज्ञ डॉक्टर्स',
-    reviewsLabel: 'रुग्णांचे अनुभव',
-    callNow: 'इमर्जन्सी कॉल',
-    waBook: 'व्हॉट्सॲपवर बुक करा',
+  clinic: {
+    en: {
+      bookShort: 'Book Visit',
+      menuLabel: 'Open menu',
+      closeLabel: 'Close menu',
+      languageTitle: 'Select Language',
+      admissionLabel: 'Home Visit & Care',
+      doctorsLabel: 'Our Doctors',
+      reviewsLabel: 'Patient Reviews',
+      callNow: 'Call Clinic',
+      waBook: 'Book on WhatsApp',
+    },
+    mr: {
+      bookShort: 'अपॉइंटमेंट',
+      menuLabel: 'मेनू उघडा',
+      closeLabel: 'मेनू बंद करा',
+      languageTitle: 'भाषा निवडा',
+      admissionLabel: 'होम व्हिजिट व लसीकरण',
+      doctorsLabel: 'आमचे डॉक्टर्स',
+      reviewsLabel: 'रुग्णांचे अनुभव',
+      callNow: 'कॉल करा',
+      waBook: 'व्हॉट्सॲपवर बुक करा',
+    },
+    hi: {
+      bookShort: 'बुक विज़िट',
+      menuLabel: 'मेनू खोलें',
+      closeLabel: 'मेनू बंद करें',
+      languageTitle: 'भाषा चुनें',
+      admissionLabel: 'होम विज़िट व टीकाकरण',
+      doctorsLabel: 'हमारे डॉक्टर',
+      reviewsLabel: 'मरीज़ समीक्षाएं',
+      callNow: 'क्लिनिक कॉल',
+      waBook: 'व्हाट्सएप पर बुक करें',
+    },
   },
-  hi: {
-    bookShort: 'ओपीडी बुक',
-    menuLabel: 'मेनू खोलें',
-    closeLabel: 'मेनू बंद करें',
-    languageTitle: 'भाषा चुनें',
-    admissionLabel: 'रूम व कैशलेस TPA',
-    doctorsLabel: 'विशेषज्ञ डॉक्टर',
-    reviewsLabel: 'मरीज़ अनुभव',
-    callNow: 'इमरजेंसी कॉल',
-    waBook: 'व्हाट्सएप पर बुक करें',
+  lab: {
+    en: {
+      bookShort: 'Book Test',
+      menuLabel: 'Open menu',
+      closeLabel: 'Close menu',
+      languageTitle: 'Select Language',
+      admissionLabel: 'Home Collection',
+      doctorsLabel: 'Pathologists',
+      reviewsLabel: 'Patient Reviews',
+      callNow: 'Call Lab',
+      waBook: 'Book on WhatsApp',
+    },
+    mr: {
+      bookShort: 'टेस्ट बुक',
+      menuLabel: 'मेनू उघडा',
+      closeLabel: 'मेनू बंद करा',
+      languageTitle: 'भाषा निवडा',
+      admissionLabel: 'होम कलेक्शन',
+      doctorsLabel: 'पॅथॉलॉजिस्ट',
+      reviewsLabel: 'रुग्णांचे अनुभव',
+      callNow: 'लॅब कॉल',
+      waBook: 'व्हॉट्सॲपवर बुक करा',
+    },
+    hi: {
+      bookShort: 'टेस्ट बुक',
+      menuLabel: 'मेनू खोलें',
+      closeLabel: 'मेनू बंद करें',
+      languageTitle: 'भाषा चुनें',
+      admissionLabel: 'होम कलेक्शन',
+      doctorsLabel: 'पैथोलॉजिस्ट',
+      reviewsLabel: 'मरीज़ समीक्षाएं',
+      callNow: 'लैब कॉल',
+      waBook: 'व्हाट्सएप पर बुक करें',
+    },
   },
 };
 
@@ -113,7 +234,9 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [status, setStatus] = useState<LiveClinicStatus>(() => getLiveClinicStatus());
 
-  const mobile = MOBILE_UI[lang];
+  const mobile = MOBILE_UI[config.type][lang];
+  const isHospital = config.type === 'hospital';
+  const StatusIcon = config.type === 'lab' ? TestTube2 : isHospital ? Siren : Stethoscope;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -170,9 +293,13 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
       <div className="bg-[#0F172A] text-slate-200">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-9 sm:h-9 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs min-w-0">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-rose-400 whitespace-nowrap truncate">
-              <Siren className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-              <span className="truncate">{STATUS_COPY[lang][status.labelKey]}</span>
+            <span
+              className={`inline-flex items-center gap-1.5 font-semibold whitespace-nowrap truncate ${
+                isHospital ? 'text-rose-400' : 'text-emerald-400'
+              }`}
+            >
+              <StatusIcon className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+              <span className="truncate">{STATUS_COPY[config.type][lang][status.labelKey]}</span>
             </span>
             <span className="hidden sm:inline text-slate-600" aria-hidden="true">|</span>
             <a
@@ -293,11 +420,15 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
               <span>{t.navBookWa}</span>
             </a>
 
-            {/* Mobile Emergency Call Button (compact icon on phones < sm) */}
+            {/* Mobile Call Button (compact icon on phones < sm) */}
             <a
               href={`tel:+91${config.phone}`}
               aria-label={mobile.callNow}
-              className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-rose-200 bg-rose-50 text-[#DC2626] active:bg-rose-100 transition-colors"
+              className={`sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border transition-colors ${
+                isHospital
+                  ? 'border-rose-200 bg-rose-50 text-[#DC2626] active:bg-rose-100'
+                  : 'border-blue-200 bg-blue-50 text-[#0B5CD6] active:bg-blue-100'
+              }`}
             >
               <Phone className="w-[18px] h-[18px]" strokeWidth={2.2} />
             </a>
@@ -391,7 +522,11 @@ export function Header({ config, lang, t, onSelectLang }: HeaderProps) {
                 <div className="grid grid-cols-2 gap-2.5 pt-1">
                   <a
                     href={`tel:+91${config.phone}`}
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl bg-[#DC2626] active:bg-[#B91C1C] text-white text-sm font-semibold"
+                    className={`inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl text-white text-sm font-semibold ${
+                      isHospital
+                        ? 'bg-[#DC2626] active:bg-[#B91C1C]'
+                        : 'bg-[#0B5CD6] active:bg-[#0847A8]'
+                    }`}
                   >
                     <Phone className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                     <span>{mobile.callNow}</span>
